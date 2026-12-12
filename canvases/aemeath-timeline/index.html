@@ -1,0 +1,3285 @@
+<!doctype html>
+<html
+  data-theme="dark"
+  style="
+    --radius: 12px;
+    --edge: 2px;
+    --map: 240px;
+    --map-alpha: 1;
+    --align: left;
+    --leading: 1.45;
+  "
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Amy Timline</title>
+    <style>
+      :root {
+        --bg: #171a1f;
+        --panel: #20242b;
+        --card: #2a2f37;
+        --line: #454d5a;
+        --text: #e6e9ee;
+        --accent: #7cb7ff;
+        color-scheme: dark;
+      }
+      :root[data-theme="light"] {
+        --bg: #f3f5f7;
+        --panel: #fff;
+        --card: #fff;
+        --line: #c3cad4;
+        --text: #1d232b;
+        --accent: #1967d2;
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+        z-index: 3;
+      }
+      .bar-minimal header {
+        background: var(--bg);
+        border: 0;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      button,
+      summary,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 4px 10px;
+      }
+      button,
+      summary {
+        cursor: pointer;
+      }
+      button:hover,
+      summary:hover {
+        border-color: var(--accent);
+      }
+      #pct {
+        min-width: 64px;
+      }
+      details {
+        position: relative;
+      }
+      details > div {
+        position: absolute;
+        right: 0;
+        top: 36px;
+        display: grid;
+        gap: 6px;
+        width: 200px;
+        padding: 10px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      main {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+        touch-action: none;
+        cursor: grab;
+        user-select: none;
+      }
+      .grid-dots main {
+        background-image: radial-gradient(var(--line) 1px, transparent 1px);
+        background-size: 24px 24px;
+      }
+      .grid-lines main {
+        background-image:
+          linear-gradient(
+            color-mix(in srgb, var(--line) 35%, transparent) 1px,
+            transparent 1px
+          ),
+          linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--line) 35%, transparent) 1px,
+            transparent 1px
+          );
+        background-size: 32px 32px;
+      }
+      #world {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform-origin: 0 0;
+        outline: 1px dashed var(--line);
+      }
+      .node {
+        position: absolute;
+        border: 2px solid var(--c, var(--line));
+        border-radius: var(--radius);
+      }
+      article {
+        background:
+          linear-gradient(
+            color-mix(in srgb, var(--c, transparent) 16%, transparent),
+            color-mix(in srgb, var(--c, transparent) 16%, transparent)
+          ),
+          var(--card);
+        display: flex;
+        z-index: 1;
+      }
+      .shadows article {
+        box-shadow: 0 3px 14px #0003;
+      }
+      .group {
+        background: color-mix(in srgb, var(--c, var(--line)) 7%, transparent);
+      }
+      .group b {
+        position: absolute;
+        bottom: 100%;
+        left: 0;
+        white-space: nowrap;
+        font-size: 18px;
+        color: var(--c, var(--text));
+      }
+      .content {
+        flex: 1;
+        min-width: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 10px 14px;
+        user-select: text;
+        cursor: auto;
+      }
+      .content > :first-child {
+        margin-top: 0;
+      }
+      .content img,
+      .content video {
+        max-width: 100%;
+        max-height: 100%;
+      }
+      .content audio {
+        width: 100%;
+      }
+      a {
+        color: var(--accent);
+        overflow-wrap: anywhere;
+      }
+      pre {
+        overflow: auto;
+        padding: 8px;
+        background: #0003;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      td,
+      th {
+        border: 1px solid var(--line);
+        padding: 3px 8px;
+      }
+      blockquote {
+        margin-left: 0;
+        padding-left: 12px;
+        border-left: 3px solid var(--line);
+      }
+      .missing {
+        padding: 8px;
+        border: 1px dashed var(--line);
+        opacity: 0.8;
+      }
+      #edges {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+        z-index: 0;
+      }
+      #edges path {
+        fill: none;
+        stroke-width: var(--edge);
+      }
+      #edges text {
+        fill: var(--text);
+        stroke: var(--bg);
+        stroke-width: 5px;
+        paint-order: stroke;
+        text-anchor: middle;
+      }
+      #map {
+        position: absolute;
+        width: min(var(--map), 45vw);
+        height: calc(min(var(--map), 45vw) * 0.7);
+        opacity: var(--map-alpha);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        cursor: crosshair;
+        z-index: 2;
+      }
+      .top-left {
+        top: 12px;
+        left: 12px;
+      }
+      .top-right {
+        top: 12px;
+        right: 12px;
+      }
+      .bottom-left {
+        bottom: 12px;
+        left: 12px;
+      }
+      .bottom-right {
+        bottom: 12px;
+        right: 12px;
+      }
+      #map rect {
+        fill: color-mix(in srgb, var(--c, var(--line)) 55%, transparent);
+      }
+      #map rect.group {
+        fill: color-mix(in srgb, var(--c, var(--line)) 15%, transparent);
+      }
+      #map rect.ws {
+        fill: var(--bg);
+      }
+      #map path {
+        fill: none;
+        opacity: 0.7;
+        vector-effect: non-scaling-stroke;
+      }
+      #map #view {
+        fill: #7cb7ff22;
+        stroke: var(--accent);
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      #area {
+        position: absolute;
+        border: 2px solid var(--accent);
+        background: #7cb7ff22;
+        pointer-events: none;
+        z-index: 4;
+      }
+      .autohide .content,
+      .autohide .content * {
+        scrollbar-width: thin;
+        scrollbar-color: transparent transparent;
+      }
+      .autohide .content:hover,
+      .autohide .content:hover * {
+        scrollbar-color: var(--line) transparent;
+      }
+      article.text .content {
+        font-family: var(--font);
+        font-size: var(--size);
+        color: var(--ink);
+        text-align: var(--align);
+        line-height: var(--leading);
+      }
+      .group b button {
+        padding: 0 6px;
+        font-size: 14px;
+      }
+      .group.folded {
+        border-style: dashed;
+      }
+      #ink {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+        z-index: 2;
+      }
+      #ink path {
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .drawing main {
+        cursor: crosshair;
+      }
+      .drawing #world * {
+        pointer-events: none !important;
+        user-select: none;
+      }
+      .styling article.text {
+        cursor: pointer;
+      }
+      article.selected {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .panel {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        padding: 6px 12px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+      }
+      [aria-pressed="true"] {
+        border-color: var(--accent);
+        box-shadow: inset 0 0 0 1px var(--accent);
+      }
+      input[type="color"] {
+        width: 38px;
+        height: 30px;
+        padding: 2px;
+      }
+      .panel input[type="number"] {
+        width: 72px;
+      }
+      #status:not(:empty) {
+        padding: 4px 12px;
+        background: var(--panel);
+      }
+    </style>
+  </head>
+  <body class="bar-solid shadows autohide">
+    <header>
+      <strong>Amy Timline</strong>
+      <nav>
+        <button data-do="out" title="Zoom out (−)">−</button
+        ><button data-do="actual" id="pct" title="100% (1)">100%</button
+        ><button data-do="in" title="Zoom in (+)">+</button
+        ><button data-do="fit" title="Fit (0)">Fit</button>
+        <details>
+          <summary>Canvas size</summary>
+          <div>
+            <select id="preset">
+              <option value="">Original</option>
+              <option>1920x1080</option>
+              <option>2560x1440</option>
+              <option>1440x1080</option>
+              <option value="1123x794">A4 landscape</option>
+              <option value="794x1123">A4 portrait</option>
+            </select>
+            <input id="w" type="number" aria-label="Width" /><input
+              id="h"
+              type="number"
+              aria-label="Height"
+            /><button data-do="size">Apply</button>
+            <p id="note" role="status"></p>
+          </div>
+        </details>
+        <details>
+          <summary title="Group folding">Groups</summary>
+          <div>
+            <button data-run="foldAll">Fold all groups</button
+            ><button data-run="unfoldAll">Unfold all groups</button>
+          </div>
+        </details>
+        <button
+          data-mode="draw"
+          aria-pressed="false"
+          title="Draw on the canvas"
+        >
+          ✎ Draw</button
+        ><button data-mode="text" aria-pressed="false" title="Style text cards">
+          Aa Text
+        </button>
+        <details>
+          <summary title="Background and saving">More</summary>
+          <div>
+            <label><input id="solid" type="checkbox" /> Solid background</label
+            ><label>Colour <input id="bg" type="color" /></label>
+            <button
+              data-run="copy"
+              title="HTML with your drawings and styles. Keep it beside the assets folder."
+            >
+              Save copy</button
+            ><button data-run="data">Download annotations</button
+            ><button data-run="load">Load annotations</button
+            ><input id="file" type="file" accept=".json" hidden />
+          </div>
+        </details>
+        <button data-do="map">Minimap</button
+        ><button data-do="full">Fullscreen</button>
+      </nav>
+    </header>
+    <div class="panel" id="draw-panel" hidden>
+      <button data-run="pen" aria-pressed="true">Pen</button
+      ><button
+        data-run="eraser"
+        aria-pressed="false"
+        title="Removes whole strokes"
+      >
+        Eraser</button
+      ><input id="pen-color" type="color" title="Pen colour" /><label
+        >Width <input id="pen-width" type="range" min="1" max="30" /></label
+      ><button data-run="undo" title="Ctrl+Z">Undo</button
+      ><button data-run="redo" title="Ctrl+Y">Redo</button
+      ><button data-run="clear">Clear all</button>
+    </div>
+    <div class="panel" id="text-panel" hidden>
+      <span id="count"></span><button data-run="selectAll">Select all</button>
+      <select data-style="fontFamily" title="Font">
+        <option value="">Font</option>
+        <option value="system-ui">Sans</option>
+        <option value="Georgia,serif">Serif</option>
+        <option value="monospace">Mono</option>
+        <option value="cursive">Cursive</option>
+      </select>
+      <input
+        data-style="fontSize"
+        type="number"
+        min="8"
+        max="96"
+        placeholder="Size"
+        title="Font size"
+      />
+      <label
+        >Text <input data-style="color" type="color" value="#e6e9ee" /></label
+      ><label
+        >Highlight
+        <input data-style="backgroundColor" type="color" value="#665c00"
+      /></label>
+      <button data-toggle="fontWeight" data-value="700" title="Bold">
+        <b>B</b></button
+      ><button data-toggle="fontStyle" data-value="italic" title="Italic">
+        <i>I</i></button
+      ><button
+        data-toggle="textDecoration"
+        data-value="underline"
+        title="Underline"
+      >
+        <u>U</u>
+      </button>
+      <select data-style="textAlign" title="Alignment">
+        <option value="">Align</option>
+        <option value="left">Left</option>
+        <option value="center">Centre</option>
+        <option value="right">Right</option>
+      </select>
+      <select data-style="lineHeight" title="Line spacing">
+        <option value="">Spacing</option>
+        <option value="1.2">1.2</option>
+        <option value="1.5">1.5</option>
+        <option value="1.8">1.8</option>
+        <option value="2.2">2.2</option></select
+      ><button data-run="reset">Reset style</button>
+    </div>
+    <div id="status" role="status"></div>
+    <main tabindex="0">
+      <div id="world">
+        <section
+          class="node group"
+          data-id="659e4a66bf86b8f5"
+          data-g=""
+          style="
+            left: 775px;
+            top: 2051px;
+            width: 4575px;
+            height: 1109px;
+            --c: #001eff;
+          "
+        >
+          <b
+            ><button
+              data-fold="659e4a66bf86b8f5"
+              title="Fold or unfold group"
+            ></button>
+            &#60;OPEN THE GROUP IF CLOSED</b
+          >
+        </section>
+        <section
+          class="node group"
+          data-id="05dfee62b0a1d685"
+          data-g=""
+          style="
+            left: 775px;
+            top: 200px;
+            width: 4575px;
+            height: 771px;
+            --c: #001eff;
+          "
+        >
+          <b
+            ><button
+              data-fold="05dfee62b0a1d685"
+              title="Fold or unfold group"
+            ></button>
+            &#60;OPEN THE GROUP IF CLOSED</b
+          >
+        </section>
+        <section
+          class="node group"
+          data-id="f6a5530312608a47"
+          data-g=""
+          style="left: 4000px; top: 1225px; width: 460px; height: 1075px"
+        >
+          <b
+            ><button
+              data-fold="f6a5530312608a47"
+              title="Fold or unfold group"
+            ></button>
+            8</b
+          >
+        </section>
+        <section
+          class="node group"
+          data-id="c44093b9367c25eb"
+          data-g=""
+          style="left: 3580px; top: 1722px; width: 613px; height: 738px"
+        >
+          <b
+            ><button
+              data-fold="c44093b9367c25eb"
+              title="Fold or unfold group"
+            ></button>
+            7</b
+          >
+        </section>
+        <section
+          class="node group"
+          data-id="748d1e7fed8e8885"
+          data-g=""
+          style="left: 4620px; top: 1060px; width: 730px; height: 571px"
+        >
+          <b
+            ><button
+              data-fold="748d1e7fed8e8885"
+              title="Fold or unfold group"
+            ></button>
+            13</b
+          >
+        </section>
+        <section
+          class="node group"
+          data-id="f6bfbd33d35d185b"
+          data-g=""
+          style="left: 2280px; top: 2000px; width: 1040px; height: 400px"
+        >
+          <b
+            ><button
+              data-fold="f6bfbd33d35d185b"
+              title="Fold or unfold group"
+            ></button>
+            5</b
+          >
+        </section>
+        <section
+          class="node group"
+          data-id="f24790c64ab2c7bb"
+          data-g="05dfee62b0a1d685"
+          style="left: 2700px; top: 586px; width: 814px; height: 359px"
+        >
+          <b
+            ><button
+              data-fold="f24790c64ab2c7bb"
+              title="Fold or unfold group"
+            ></button>
+            10</b
+          >
+        </section>
+        <section
+          class="node group"
+          data-id="c7111501c82c47a6"
+          data-g="659e4a66bf86b8f5"
+          style="left: 980px; top: 2460px; width: 440px; height: 428px"
+        >
+          <b
+            ><button
+              data-fold="c7111501c82c47a6"
+              title="Fold or unfold group"
+            ></button>
+            12</b
+          >
+        </section>
+        <section
+          class="node group"
+          data-id="5cd5028518f4303f"
+          data-g=""
+          style="left: 2600px; top: 1160px; width: 400px; height: 436px"
+        >
+          <b
+            ><button
+              data-fold="5cd5028518f4303f"
+              title="Fold or unfold group"
+            ></button>
+            4</b
+          >
+        </section>
+        <section
+          class="node group"
+          data-id="80e6a1746d3b8d74"
+          data-g=""
+          style="left: 3300px; top: 1180px; width: 400px; height: 416px"
+        >
+          <b
+            ><button
+              data-fold="80e6a1746d3b8d74"
+              title="Fold or unfold group"
+            ></button>
+            6</b
+          >
+        </section>
+        <section
+          class="node group"
+          data-id="e5eb64cb89d60bb4"
+          data-g="659e4a66bf86b8f5"
+          style="left: 2580px; top: 2475px; width: 400px; height: 413px"
+        >
+          <b
+            ><button
+              data-fold="e5eb64cb89d60bb4"
+              title="Fold or unfold group"
+            ></button>
+            11</b
+          >
+        </section>
+        <section
+          class="node group"
+          data-id="7fc38936eeda9d3f"
+          data-g=""
+          style="left: 3735px; top: 720px; width: 530px; height: 280px"
+        >
+          <b
+            ><button
+              data-fold="7fc38936eeda9d3f"
+              title="Fold or unfold group"
+            ></button>
+            9</b
+          >
+        </section>
+        <section
+          class="node group"
+          data-id="55d10610a0dd943d"
+          data-g=""
+          style="left: 1080px; top: 1220px; width: 330px; height: 388px"
+        >
+          <b
+            ><button
+              data-fold="55d10610a0dd943d"
+              title="Fold or unfold group"
+            ></button>
+            1</b
+          >
+        </section>
+        <section
+          class="node group"
+          data-id="a2c58e07968424d3"
+          data-g=""
+          style="left: 1900px; top: 1260px; width: 340px; height: 348px"
+        >
+          <b
+            ><button
+              data-fold="a2c58e07968424d3"
+              title="Fold or unfold group"
+            ></button>
+            2</b
+          >
+        </section>
+        <section
+          class="node group"
+          data-id="b26735f14b5c981d"
+          data-g=""
+          style="left: 1880px; top: 880px; width: 361px; height: 300px"
+        >
+          <b
+            ><button
+              data-fold="b26735f14b5c981d"
+              title="Fold or unfold group"
+            ></button>
+            3</b
+          >
+        </section>
+        <article
+          class="node file"
+          data-id="d1729a4fb2dfb013"
+          data-g="659e4a66bf86b8f5 c44093b9367c25eb"
+          style="left: 3635px; top: 2127px; width: 254px; height: 143px"
+        >
+          <div class="content">
+            <video
+              src="assets/0-Aleph1_catch_Rover.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="908d2f603bf6fa88"
+          data-g="659e4a66bf86b8f5 c44093b9367c25eb"
+          style="
+            left: 3889px;
+            top: 2093px;
+            width: 289px;
+            height: 211px;
+            --c: #e0de71;
+          "
+        >
+          <div class="content">
+            <h2 data-heading="Rover got stuck in Voidspace" dir="auto">
+              Rover got stuck in Voidspace
+            </h2>
+            <h2 data-heading="Rover was saved by aemeath" dir="auto">
+              Rover was saved by aemeath
+            </h2>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="a79f824fb9f2bb79"
+          data-g="c44093b9367c25eb"
+          style="left: 3898px; top: 1971px; width: 273px; height: 122px"
+        >
+          <div class="content">
+            <video
+              src="assets/1-Rover_Enter_Lahai_Roi.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="915ccd91c693a9f0"
+          data-g="659e4a66bf86b8f5 c44093b9367c25eb"
+          style="left: 3897px; top: 2300px; width: 274px; height: 154px"
+        >
+          <div class="content">
+            <video
+              src="assets/2-Journey_Well_Boop.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="0a30fd5f095367f2"
+          data-g="748d1e7fed8e8885"
+          style="
+            left: 4930px;
+            top: 1418px;
+            width: 400px;
+            height: 161px;
+            --c: #44cf6e;
+          "
+        >
+          <div class="content">
+            <h1 data-heading="Present time" dir="auto">Present time</h1>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="b8272cc141e3216a"
+          data-g="748d1e7fed8e8885"
+          style="
+            left: 4930px;
+            top: 1143px;
+            width: 260px;
+            height: 60px;
+            --c: #fb464c;
+          "
+        >
+          <div class="content"><p dir="auto">About "Aemeath"</p></div>
+        </article>
+        <article
+          class="node text"
+          data-id="7f97223dd87157b9"
+          data-g="748d1e7fed8e8885"
+          style="
+            left: 5040px;
+            top: 1499px;
+            width: 180px;
+            height: 60px;
+            --c: #e0de71;
+          "
+        >
+          <div class="content">
+            <h2 data-heading="Rover" dir="auto">Rover</h2>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="2fd5b5ef8c045c1b"
+          data-g="748d1e7fed8e8885"
+          style="left: 4640px; top: 1332px; width: 239px; height: 123px"
+        >
+          <div class="content">
+            <img
+              src="assets/3-Rover_in_present.png"
+              alt="Rover in present.png"
+              loading="lazy"
+              draggable="false"
+            />
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="255f8d65580129e5"
+          data-g="748d1e7fed8e8885"
+          style="left: 4930px; top: 1203px; width: 400px; height: 213px"
+        >
+          <div class="content">
+            <img
+              src="assets/4-luuk_amy.png"
+              alt="luuk amy.png"
+              loading="lazy"
+              draggable="false"
+            />
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="12f6124f3763868e"
+          data-g="80e6a1746d3b8d74"
+          style="
+            left: 3320px;
+            top: 1457px;
+            width: 360px;
+            height: 76px;
+            --c: #44cf6e;
+          "
+        >
+          <div class="content">
+            <h2 data-heading="Rover Enter the Honami Rift" dir="auto">
+              Rover Enter the Honami Rift
+            </h2>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="adb193f91ffcd64c"
+          data-g="80e6a1746d3b8d74"
+          style="left: 3342px; top: 1275px; width: 316px; height: 178px"
+        >
+          <div class="content">
+            <video
+              src="assets/5-Rover_Enter_RIft.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="6ce02c9ea7fd9c8b"
+          data-g="80e6a1746d3b8d74"
+          style="
+            left: 3370px;
+            top: 1200px;
+            width: 288px;
+            height: 50px;
+            --c: #fb464c;
+          "
+        >
+          <div class="content">
+            <h2 data-heading="Start of 3.0" dir="auto">Start of 3.0</h2>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="75eb863e7a0597ea"
+          data-g=""
+          style="left: 3800px; top: 1465px; width: 100px; height: 60px"
+        >
+          <div class="content"><p dir="auto">Lahai Roi</p></div>
+        </article>
+        <article
+          class="node text"
+          data-id="cb5695e12b405ee7"
+          data-g="f6a5530312608a47"
+          style="
+            left: 4040px;
+            top: 1455px;
+            width: 388px;
+            height: 81px;
+            --c: #44cf6e;
+          "
+        >
+          <div class="content">
+            <h2 data-heading="Aemeath  and   Rover in Lake" dir="auto">
+              Aemeath and Rover in Lake
+            </h2>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="f697417321f22ba9"
+          data-g="05dfee62b0a1d685 7fc38936eeda9d3f"
+          style="left: 3780px; top: 740px; width: 400px; height: 225px"
+        >
+          <div class="content">
+            <video
+              src="assets/6-Rover_Push_Amy_to_Edge.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="cfd298caa5b2f797"
+          data-g="55d10610a0dd943d"
+          style="
+            left: 1104px;
+            top: 1462px;
+            width: 290px;
+            height: 73px;
+            --c: #44cf6e;
+          "
+        >
+          <div class="content">
+            <h2 data-heading="Exostrider VS Aleph-1" dir="auto">
+              Exostrider VS Aleph-1
+            </h2>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="eb8d11a45d53d324"
+          data-g=""
+          style="
+            left: 716px;
+            top: 1444px;
+            width: 300px;
+            height: 108px;
+            --c: #44cf6e;
+          "
+        >
+          <div class="content">
+            <h1 data-heading="Past" dir="auto">Past</h1>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="185fa081d9ee040b"
+          data-g="f6a5530312608a47"
+          style="left: 4080px; top: 1271px; width: 300px; height: 169px"
+        >
+          <div class="content">
+            <video
+              src="assets/7-Rover_Go_inside_the_lake.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="d625a594f21e5f7b"
+          data-g="659e4a66bf86b8f5 f6a5530312608a47"
+          style="left: 4171px; top: 2093px; width: 261px; height: 147px"
+        >
+          <div class="content">
+            <video
+              src="assets/8-Amy_leaves_for_Lahai_Roi.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="8ecbf0f7c27601b1"
+          data-g="05dfee62b0a1d685"
+          style="
+            left: 1099px;
+            top: 384px;
+            width: 721px;
+            height: 440px;
+            --c: #a882ff;
+          "
+        >
+          <div class="content">
+            <h3>Voidspace</h3>
+            <h2 data-heading="🌌 What is Voidspace?" dir="auto">
+              🌌 What is Voidspace?
+            </h2>
+            <p dir="auto">
+              Imagine the <strong>a piece of paper</strong> 📄, draw small
+              <strong>Squares</strong> on it .
+            </p>
+            <ul>
+              <li dir="auto">
+                The <strong>paper itself</strong> represents the timeline.<br />
+              </li>
+              <li dir="auto">
+                The <strong>small squares</strong> represent things existing
+                inside Voidspace, each originating from a different point in
+                time.<br />
+              </li>
+              <li dir="auto">
+                Now, imagine
+                <strong>folding the paper in any way you like</strong>.<br />
+              </li>
+            </ul>
+            <p dir="auto">
+              When two parts of the paper touch, the squares on those parts come
+              into contact too.
+            </p>
+            <p dir="auto">
+              Even though those squares originally belonged to
+              <strong>different points in time</strong>, they can now interact
+              with each other because the timeline has been folded.
+            </p>
+            <p dir="auto">
+              <strong>That's the basic idea of Voidspace:</strong> Different
+              points in time can be brought together, allowing things that
+              shouldn't normally meet across the timeline to interact.
+            </p>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="0fdef523dfcaa72f"
+          data-g="05dfee62b0a1d685"
+          style="
+            left: 2269px;
+            top: 280px;
+            width: 1450px;
+            height: 180px;
+            --c: #5900ff;
+          "
+        >
+          <div class="content">
+            <h1 data-heading="Voidspace" dir="auto">Voidspace</h1>
+            <h3 data-heading="Read the Information Tab" dir="auto">
+              Read the Information Tab
+            </h3>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="6640443b000fb449"
+          data-g="05dfee62b0a1d685"
+          style="
+            left: 2876px;
+            top: 460px;
+            width: 260px;
+            height: 60px;
+            --c: #53dfdd;
+          "
+        >
+          <div class="content">
+            <h2 data-heading="by 3Genei" dir="auto">by 3Genei</h2>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="d2f28977b10c3dd5"
+          data-g="5cd5028518f4303f"
+          style="left: 2613px; top: 1390px; width: 360px; height: 60px"
+        >
+          <div class="content">
+            <p dir="auto">Salvation trailer takes place when Amy dies</p>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="d482a5b2c5fe693b"
+          data-g="5cd5028518f4303f"
+          style="left: 2623px; top: 1214px; width: 350px; height: 150px"
+        >
+          <div class="content">
+            <video
+              src="assets/9-Aemeath_Salvation.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="86fbacd22678c5a4"
+          data-g="5cd5028518f4303f"
+          style="
+            left: 2668px;
+            top: 1450px;
+            width: 260px;
+            height: 98px;
+            --c: #44cf6e;
+          "
+        >
+          <div class="content">
+            <h2 data-heading="Aemeath Dies While Overclocking" dir="auto">
+              Aemeath Dies While Overclocking
+            </h2>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="f6d2d6b2b0f7085f"
+          data-g="f6bfbd33d35d185b"
+          style="
+            left: 2560px;
+            top: 2026px;
+            width: 518px;
+            height: 180px;
+            --c: #a882ff;
+          "
+        >
+          <div class="content">
+            <h1 data-heading="Travels in Voidspace" dir="auto">
+              Travels in Voidspace
+            </h1>
+            <h1 data-heading="*She does not  move in time here* -" dir="auto">
+              <em>She does not move in time here</em> -
+            </h1>
+            <p dir="auto"><em>Read Voidspace Description above</em></p>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="a2f4abb2b89b4180"
+          data-g="659e4a66bf86b8f5 f6bfbd33d35d185b"
+          style="left: 3100px; top: 2116px; width: 186px; height: 105px"
+        >
+          <div class="content">
+            <video
+              src="assets/10-Aemeath_in_Voidspace_-_5.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="869ebabcbb041ab1"
+          data-g="659e4a66bf86b8f5 f6bfbd33d35d185b"
+          style="left: 2320px; top: 2113px; width: 215px; height: 121px"
+        >
+          <div class="content">
+            <video
+              src="assets/11-Aemeath_in_Voidspace_-_1.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="16781460a1b53c01"
+          data-g="659e4a66bf86b8f5 f6bfbd33d35d185b"
+          style="left: 2909px; top: 2216px; width: 169px; height: 95px"
+        >
+          <div class="content">
+            <video
+              src="assets/12-Aemeath_in_Voidspace_-_4.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="6b1c3ba252c5609c"
+          data-g="659e4a66bf86b8f5 f6bfbd33d35d185b"
+          style="left: 2725px; top: 2216px; width: 165px; height: 93px"
+        >
+          <div class="content">
+            <video
+              src="assets/13-Aemeath_in_Voidspace_-_3.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="1307b42f6d1250e9"
+          data-g="659e4a66bf86b8f5 f6bfbd33d35d185b"
+          style="left: 2540px; top: 2216px; width: 165px; height: 93px"
+        >
+          <div class="content">
+            <video
+              src="assets/14-Aemeath_in_Voidspace_-_2.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="58689f7465dd9527"
+          data-g="05dfee62b0a1d685 f24790c64ab2c7bb"
+          style="left: 3161px; top: 680px; width: 320px; height: 180px"
+        >
+          <div class="content">
+            <video
+              src="assets/15-Rover_get_the_Talisman.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="a75ccfb6d9252b63"
+          data-g="05dfee62b0a1d685 f24790c64ab2c7bb"
+          style="left: 2793px; top: 682px; width: 313px; height: 176px"
+        >
+          <div class="content">
+            <video
+              src="assets/16-Rover_Pull_Amy_to_Surface.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="bcf8fce469573b96"
+          data-g="05dfee62b0a1d685 f24790c64ab2c7bb"
+          style="left: 2855px; top: 865px; width: 236px; height: 60px"
+        >
+          <div class="content">
+            <p dir="auto">Past Rover pull Amy from Voidmatter lake</p>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="fc3c7adf275347dd"
+          data-g="05dfee62b0a1d685 f24790c64ab2c7bb"
+          style="left: 3190px; top: 865px; width: 260px; height: 60px"
+        >
+          <div class="content">
+            <p dir="auto">Present Rover trying their best</p>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="46aeb6564a045838"
+          data-g="a2c58e07968424d3"
+          style="left: 1935px; top: 1422px; width: 273px; height: 154px"
+        >
+          <div class="content">
+            <video
+              src="assets/17-Amy_Fell_into_the_lake_.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="ad6bf46c91058270"
+          data-g="a2c58e07968424d3"
+          style="
+            left: 1931px;
+            top: 1290px;
+            width: 290px;
+            height: 111px;
+            --c: #44cf6e;
+          "
+        >
+          <div class="content">
+            <h2 data-heading="Kid Aemeath Fell Into Lake" dir="auto">
+              Kid Aemeath Fell Into Lake
+            </h2>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="b56de2958b9dd9bf"
+          data-g=""
+          style="
+            left: 120px;
+            top: 1275px;
+            width: 556px;
+            height: 485px;
+            --c: #a882ff;
+          "
+        >
+          <div class="content">
+            <h2 data-heading="Instructions" dir="auto">Instructions</h2>
+            <ol>
+              <li dir="auto">
+                <strong>Open the Big Groups:</strong> Open the blue-colored
+                groups using the arrow next to
+                <strong>"OPEN THE GROUP IF CLOSED"</strong>.
+              </li>
+              <li dir="auto">
+                <strong>Follow the Numbering:</strong> Follow the numbered
+                groups in sequence to explore the timeline in the correct order.
+              </li>
+              <li dir="auto">
+                <strong>Watch the Videos:</strong> Play the videos to understand
+                the context behind each event.
+              </li>
+            </ol>
+            <ul>
+              <li dir="auto">Use Setting above to change your preference .</li>
+            </ul>
+            <h3 data-heading="Arrow &amp; Box Color Guide" dir="auto">
+              Arrow &amp; Box Color Guide
+            </h3>
+            <p dir="auto">🟢 <strong>Green:</strong> Timeline</p>
+            <p dir="auto">🟡 <strong>Yellow:</strong> Rover</p>
+            <p dir="auto">🩷 <strong>Pink:</strong> Aemeath</p>
+            <p dir="auto">🔵 <strong>Blue :</strong> Voidspace</p>
+            <p dir="auto">🟣 <strong>Pink:</strong> Information Guide<br /></p>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="d126a0aeb3a43643"
+          data-g="55d10610a0dd943d"
+          style="left: 1099px; top: 1275px; width: 300px; height: 169px"
+        >
+          <div class="content">
+            <video
+              src="assets/18-Exo_VS_A1.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="5c08c10d3ce5aa95"
+          data-g="05dfee62b0a1d685 b26735f14b5c981d"
+          style="left: 1927px; top: 900px; width: 260px; height: 60px"
+        >
+          <div class="content">
+            <p dir="auto">
+              Rover bring Aemeath from the edge of Voidmatter lake
+            </p>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="2488fe6b83fc911a"
+          data-g="b26735f14b5c981d"
+          style="left: 1892px; top: 960px; width: 331px; height: 186px"
+        >
+          <div class="content">
+            <video
+              src="assets/19-Rover_Bring_Amy_to_Surface.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="533ce3f193f7024b"
+          data-g="659e4a66bf86b8f5 c7111501c82c47a6"
+          style="
+            left: 1020px;
+            top: 2473px;
+            width: 360px;
+            height: 180px;
+            --c: #fe81fa;
+          "
+        >
+          <div class="content">
+            <h1 data-heading="Aemeath stuck in Voidspace" dir="auto">
+              Aemeath stuck in Voidspace
+            </h1>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="5b8df2520f00adf6"
+          data-g="659e4a66bf86b8f5 c7111501c82c47a6"
+          style="left: 1030px; top: 2662px; width: 340px; height: 191px"
+        >
+          <div class="content">
+            <video
+              src="assets/20-Amy_Stuck_in_Stridergate.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="c4c3a6feda237590"
+          data-g="659e4a66bf86b8f5"
+          style="
+            left: 2185px;
+            top: 2920px;
+            width: 1450px;
+            height: 180px;
+            --c: #5900ff;
+          "
+        >
+          <div class="content">
+            <h1 data-heading="Voidspace" dir="auto">Voidspace</h1>
+            <h3 data-heading="Read the Information Tab Above" dir="auto">
+              Read the Information Tab Above
+            </h3>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="1073ea3bdb267340"
+          data-g="659e4a66bf86b8f5 e5eb64cb89d60bb4"
+          style="
+            left: 2600px;
+            top: 2495px;
+            width: 360px;
+            height: 180px;
+            --c: #fe81fa;
+          "
+        >
+          <div class="content">
+            <h1
+              data-heading="Aemeath travels back to Exo Vs Aleph-1"
+              dir="auto"
+            >
+              Aemeath travels back to Exo Vs Aleph-1
+            </h1>
+          </div>
+        </article>
+        <article
+          class="node file"
+          data-id="26357c57e080e06c"
+          data-g="659e4a66bf86b8f5 e5eb64cb89d60bb4"
+          style="left: 2608px; top: 2651px; width: 345px; height: 194px"
+        >
+          <div class="content">
+            <video
+              src="assets/21-Amy_going_from_through_voidspace.mp4"
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="84003bd38698ce11"
+          data-g=""
+          style="
+            left: 760px;
+            top: 1980px;
+            width: 50px;
+            height: 50px;
+            --c: #a882ff;
+          "
+        >
+          <div class="content"><p dir="auto">👇</p></div>
+        </article>
+        <article
+          class="node text"
+          data-id="28060aa4bdb82ec9"
+          data-g=""
+          style="
+            left: 760px;
+            top: 120px;
+            width: 50px;
+            height: 50px;
+            --c: #a882ff;
+          "
+        >
+          <div class="content"><p dir="auto">👇</p></div>
+        </article>
+        <svg id="edges">
+          <g data-a="eb8d11a45d53d324" data-b="cfd298caa5b2f797">
+            <path
+              d="M1016 1498C1056 1498 1064 1498.5 1104 1498.5"
+              stroke="#44cf6e"
+            />
+            <polygon
+              fill="#44cf6e"
+              points="1104,1498.5 1092,1492.5 1092,1504.5"
+            />
+          </g>
+          <g data-a="cfd298caa5b2f797" data-b="46aeb6564a045838">
+            <path
+              d="M1394 1498.5C1583.3500808687443 1498.5 1745.6499191312557 1499 1935 1499"
+              stroke="#44cf6e"
+            />
+            <polygon fill="#44cf6e" points="1935,1499 1923,1493 1923,1505" />
+            <text x="1664.5" y="1498.75">moving to 20 yrs ago</text>
+          </g>
+          <g data-a="46aeb6564a045838" data-b="86fbacd22678c5a4">
+            <path
+              d="M2208 1499C2369 1499 2507 1499 2668 1499"
+              stroke="#44cf6e"
+            />
+            <polygon fill="#44cf6e" points="2668,1499 2656,1493 2656,1505" />
+            <text x="2438" y="1499">+10 yrs</text>
+          </g>
+          <g data-a="86fbacd22678c5a4" data-b="f6d2d6b2b0f7085f">
+            <path
+              d="M2798 1548C2798 1763.54658429212 2344.45341570788 2116 2560 2116"
+              stroke="#ff00ff"
+            />
+            <polygon fill="#ff00ff" points="2560,2116 2548,2110 2548,2122" />
+            <text x="2598.170030890455" y="1912.829969109545">1. Entry</text>
+          </g>
+          <g data-a="f6d2d6b2b0f7085f" data-b="86fbacd22678c5a4">
+            <path
+              d="M3078 2116C3299.642595184229 2116 2798 1769.6425951842289 2798 1548"
+              stroke="#ff00ff"
+            />
+            <polygon fill="#ff00ff" points="2798,1548 2792,1560 2804,1560" />
+            <text x="3021.115973194086" y="1915.1159731940859">2. Exit</text>
+          </g>
+          <g data-a="1073ea3bdb267340" data-b="cfd298caa5b2f797">
+            <path
+              d="M2600 2585C2001.1315899966003 2585 1249 2133.8684100033997 1249 1535"
+              stroke="#ff00ff"
+            />
+            <polygon fill="#ff00ff" points="1249,1535 1243,1547 1255,1547" />
+            <text x="1699.9243462487252" y="2284.575653751275">
+              5. exit from inside the Aleph-1
+            </text>
+          </g>
+          <g data-a="12f6124f3763868e" data-b="75eb863e7a0597ea">
+            <path
+              d="M3680 1495C3722 1495 3758 1495 3800 1495"
+              stroke="#44cf6e"
+            />
+            <polygon fill="#44cf6e" points="3800,1495 3788,1489 3788,1501" />
+          </g>
+          <g data-a="86fbacd22678c5a4" data-b="12f6124f3763868e">
+            <path
+              d="M2928 1499C3065.207142671218 1499 3182.792857328782 1495 3320 1495"
+              stroke="#44cf6e"
+            />
+            <polygon fill="#44cf6e" points="3320,1495 3308,1489 3308,1501" />
+            <text x="3124" y="1497">+10 yrs</text>
+          </g>
+          <g data-a="58689f7465dd9527" data-b="f697417321f22ba9">
+            <path
+              d="M3481 770C3589.560527472005 770 3671.439472527995 852.5 3780 852.5"
+              stroke="#fb464c"
+            />
+            <polygon fill="#fb464c" points="3780,852.5 3768,846.5 3768,858.5" />
+            <text x="3630.5" y="811.25">got the Talisman</text>
+          </g>
+          <g data-a="75eb863e7a0597ea" data-b="cb5695e12b405ee7">
+            <path
+              d="M3900 1495C3949.0003124990035 1495 3990.9996875009965 1495.5 4040 1495.5"
+              stroke="#44cf6e"
+            />
+            <polygon
+              fill="#44cf6e"
+              points="4040,1495.5 4028,1489.5 4028,1501.5"
+            />
+          </g>
+          <g data-a="cb5695e12b405ee7" data-b="d625a594f21e5f7b">
+            <path
+              d="M4234 1536C4234 1767.3005525825652 4663.300552582566 2166.5 4432 2166.5"
+              stroke="#ff00ff"
+            />
+            <polygon
+              fill="#ff00ff"
+              points="4432,2166.5 4444,2172.5 4444,2160.5"
+            />
+            <text x="4419.737707218463" y="1937.987707218462">
+              3. Aemeath Travels in time
+            </text>
+          </g>
+          <g data-a="185fa081d9ee040b" data-b="f697417321f22ba9">
+            <path
+              d="M4230 1271C4230 1132.7008315281687 3980 1103.2991684718313 3980 965"
+              stroke="#e0de71"
+            />
+            <polygon fill="#e0de71" points="3980,965 3974,977 3986,977" />
+            <text x="4105" y="1118">5. Present Rover push Child Aemath up</text>
+          </g>
+          <g data-a="a79f824fb9f2bb79" data-b="75eb863e7a0597ea">
+            <path
+              d="M4034.5 1971C4034.5 1802.0706046154194 3850 1693.9293953845806 3850 1525"
+              stroke="#e0de71"
+            />
+            <polygon fill="#e0de71" points="3850,1525 3844,1537 3856,1537" />
+            <text x="3942.25" y="1748">4. Rover was directed to Lahai Roi</text>
+          </g>
+          <g data-a="915ccd91c693a9f0" data-b="1073ea3bdb267340">
+            <path
+              d="M4034 2454C4034 2832.6859285740625 3338.6859285740625 2585 2960 2585"
+              stroke="#ff00ff"
+            />
+            <polygon fill="#ff00ff" points="2960,2585 2972,2591 2972,2579" />
+            <text x="3639.0072232152734" y="2661.5072232152734">
+              4. Continue
+            </text>
+          </g>
+          <g data-a="cfd298caa5b2f797" data-b="533ce3f193f7024b">
+            <path
+              d="M1249 1535C1249 1863.747642577099 1200 2144.2523574229012 1200 2473"
+              stroke="#ff00ff"
+            />
+            <polygon fill="#ff00ff" points="1200,2473 1206,2461 1194,2461" />
+          </g>
+          <g data-a="cb5695e12b405ee7" data-b="0a30fd5f095367f2">
+            <path
+              d="M4428 1495.5C4603.703137422187 1495.5 4754.296862577813 1498.5 4930 1498.5"
+              stroke="#44cf6e"
+            />
+            <polygon
+              fill="#44cf6e"
+              points="4930,1498.5 4918,1492.5 4918,1504.5"
+            />
+            <text x="4679" y="1497">Exit Lake</text>
+          </g>
+          <g data-a="f697417321f22ba9" data-b="2fd5b5ef8c045c1b">
+            <path
+              d="M4180 852.5C4443.255030816127 852.5 4759.5 1068.7449691838729 4759.5 1332"
+              stroke="#e0de71"
+            />
+            <polygon
+              fill="#e0de71"
+              points="4759.5,1332 4765.5,1320 4753.5,1320"
+            />
+            <text x="4568.470636556048" y="993.5293634439523">
+              6. Rover gets out of the Lake
+            </text>
+          </g>
+          <g data-a="ad6bf46c91058270" data-b="2488fe6b83fc911a">
+            <path
+              d="M1931 1345.5C1827.7190088883729 1345.5 1788.7190088883729 1053 1892 1053"
+              stroke="#e0de71"
+            />
+            <polygon fill="#e0de71" points="1892,1053 1880,1047 1880,1059" />
+            <text x="1834.0392566662797" y="1199.25">
+              1. Past Rover jumps to save
+            </text>
+          </g>
+          <g data-a="2488fe6b83fc911a" data-b="ad6bf46c91058270">
+            <path
+              d="M2223 1053C2325.377393134422 1053 2323.377393134422 1345.5 2221 1345.5"
+              stroke="#e0de71"
+            />
+            <polygon
+              fill="#e0de71"
+              points="2221,1345.5 2233,1351.5 2233,1339.5"
+            />
+            <text x="2298.7830448508166" y="1199.25">
+              2. past Rover bring Aemeath back
+            </text>
+          </g>
+          <g data-a="a75ccfb6d9252b63" data-b="b26735f14b5c981d">
+            <path
+              d="M2793 770C2579.441483429014 770 2454.558516570986 1030 2241 1030"
+              stroke="#fb464c"
+            />
+            <polygon fill="#fb464c" points="2241,1030 2253,1036 2253,1024" />
+            <text x="2517" y="900">Aemeath saved</text>
+          </g>
+          <g data-a="12f6124f3763868e" data-b="d1729a4fb2dfb013">
+            <path
+              d="M3500 1533C3500 1770.6691358275195 3397.3308641724802 2198.5 3635 2198.5"
+              stroke="#e0de71"
+            />
+            <polygon
+              fill="#e0de71"
+              points="3635,2198.5 3623,2192.5 3623,2204.5"
+            />
+            <text x="3478.37407406468" y="1954.8759259353199">
+              3. Rover get thrown in Voidspace
+            </text>
+          </g>
+          <g data-a="0fdef523dfcaa72f" data-b="8ecbf0f7c27601b1">
+            <path
+              d="M2269 370C2091.789016988224 370 1997.210983011776 604 1820 604"
+              stroke="#a882ff"
+            />
+            <polygon fill="#a882ff" points="1820,604 1832,610 1832,598" />
+          </g>
+          <g data-a="a75ccfb6d9252b63" data-b="58689f7465dd9527">
+            <path d="M3106 770C3146 770 3121 770 3161 770" stroke="#fb464c" />
+          </g>
+          <g data-a="b56de2958b9dd9bf" data-b="28060aa4bdb82ec9">
+            <path
+              d="M398 1275C398 859.7011437530799 344.7011437530799 145 760 145"
+              stroke="#a882ff"
+            />
+            <polygon fill="#a882ff" points="760,145 748,139 748,151" />
+          </g>
+          <g data-a="b56de2958b9dd9bf" data-b="84003bd38698ce11">
+            <path
+              d="M398 1760C398 1912.9900405255191 607.0099594744809 2005 760 2005"
+              stroke="#a882ff"
+            />
+            <polygon fill="#a882ff" points="760,2005 748,1999 748,2011" />
+          </g></svg
+        ><svg id="ink"></svg>
+      </div>
+      <div id="area" hidden></div>
+      <svg id="map" class="top-right" aria-label="Minimap">
+        <rect class="ws" x="0" y="0" />
+        <rect
+          data-id="659e4a66bf86b8f5"
+          class="group"
+          x="775"
+          y="2051"
+          width="4575"
+          height="1109"
+          style="--c: #001eff"
+        />
+        <rect
+          data-id="05dfee62b0a1d685"
+          class="group"
+          x="775"
+          y="200"
+          width="4575"
+          height="771"
+          style="--c: #001eff"
+        />
+        <rect
+          data-id="f6a5530312608a47"
+          class="group"
+          x="4000"
+          y="1225"
+          width="460"
+          height="1075"
+        />
+        <rect
+          data-id="c44093b9367c25eb"
+          class="group"
+          x="3580"
+          y="1722"
+          width="613"
+          height="738"
+        />
+        <rect
+          data-id="748d1e7fed8e8885"
+          class="group"
+          x="4620"
+          y="1060"
+          width="730"
+          height="571"
+        />
+        <rect
+          data-id="f6bfbd33d35d185b"
+          class="group"
+          x="2280"
+          y="2000"
+          width="1040"
+          height="400"
+        />
+        <rect
+          data-id="f24790c64ab2c7bb"
+          class="group"
+          x="2700"
+          y="586"
+          width="814"
+          height="359"
+        />
+        <rect
+          data-id="c7111501c82c47a6"
+          class="group"
+          x="980"
+          y="2460"
+          width="440"
+          height="428"
+        />
+        <rect
+          data-id="5cd5028518f4303f"
+          class="group"
+          x="2600"
+          y="1160"
+          width="400"
+          height="436"
+        />
+        <rect
+          data-id="80e6a1746d3b8d74"
+          class="group"
+          x="3300"
+          y="1180"
+          width="400"
+          height="416"
+        />
+        <rect
+          data-id="e5eb64cb89d60bb4"
+          class="group"
+          x="2580"
+          y="2475"
+          width="400"
+          height="413"
+        />
+        <rect
+          data-id="7fc38936eeda9d3f"
+          class="group"
+          x="3735"
+          y="720"
+          width="530"
+          height="280"
+        />
+        <rect
+          data-id="55d10610a0dd943d"
+          class="group"
+          x="1080"
+          y="1220"
+          width="330"
+          height="388"
+        />
+        <rect
+          data-id="a2c58e07968424d3"
+          class="group"
+          x="1900"
+          y="1260"
+          width="340"
+          height="348"
+        />
+        <rect
+          data-id="b26735f14b5c981d"
+          class="group"
+          x="1880"
+          y="880"
+          width="361"
+          height="300"
+        />
+        <rect
+          data-id="d1729a4fb2dfb013"
+          class="file"
+          x="3635"
+          y="2127"
+          width="254"
+          height="143"
+        />
+        <rect
+          data-id="908d2f603bf6fa88"
+          class="text"
+          x="3889"
+          y="2093"
+          width="289"
+          height="211"
+          style="--c: #e0de71"
+        />
+        <rect
+          data-id="a79f824fb9f2bb79"
+          class="file"
+          x="3898"
+          y="1971"
+          width="273"
+          height="122"
+        />
+        <rect
+          data-id="915ccd91c693a9f0"
+          class="file"
+          x="3897"
+          y="2300"
+          width="274"
+          height="154"
+        />
+        <rect
+          data-id="0a30fd5f095367f2"
+          class="text"
+          x="4930"
+          y="1418"
+          width="400"
+          height="161"
+          style="--c: #44cf6e"
+        />
+        <rect
+          data-id="b8272cc141e3216a"
+          class="text"
+          x="4930"
+          y="1143"
+          width="260"
+          height="60"
+          style="--c: #fb464c"
+        />
+        <rect
+          data-id="7f97223dd87157b9"
+          class="text"
+          x="5040"
+          y="1499"
+          width="180"
+          height="60"
+          style="--c: #e0de71"
+        />
+        <rect
+          data-id="2fd5b5ef8c045c1b"
+          class="file"
+          x="4640"
+          y="1332"
+          width="239"
+          height="123"
+        />
+        <rect
+          data-id="255f8d65580129e5"
+          class="file"
+          x="4930"
+          y="1203"
+          width="400"
+          height="213"
+        />
+        <rect
+          data-id="12f6124f3763868e"
+          class="text"
+          x="3320"
+          y="1457"
+          width="360"
+          height="76"
+          style="--c: #44cf6e"
+        />
+        <rect
+          data-id="adb193f91ffcd64c"
+          class="file"
+          x="3342"
+          y="1275"
+          width="316"
+          height="178"
+        />
+        <rect
+          data-id="6ce02c9ea7fd9c8b"
+          class="text"
+          x="3370"
+          y="1200"
+          width="288"
+          height="50"
+          style="--c: #fb464c"
+        />
+        <rect
+          data-id="75eb863e7a0597ea"
+          class="text"
+          x="3800"
+          y="1465"
+          width="100"
+          height="60"
+        />
+        <rect
+          data-id="cb5695e12b405ee7"
+          class="text"
+          x="4040"
+          y="1455"
+          width="388"
+          height="81"
+          style="--c: #44cf6e"
+        />
+        <rect
+          data-id="f697417321f22ba9"
+          class="file"
+          x="3780"
+          y="740"
+          width="400"
+          height="225"
+        />
+        <rect
+          data-id="cfd298caa5b2f797"
+          class="text"
+          x="1104"
+          y="1462"
+          width="290"
+          height="73"
+          style="--c: #44cf6e"
+        />
+        <rect
+          data-id="eb8d11a45d53d324"
+          class="text"
+          x="716"
+          y="1444"
+          width="300"
+          height="108"
+          style="--c: #44cf6e"
+        />
+        <rect
+          data-id="185fa081d9ee040b"
+          class="file"
+          x="4080"
+          y="1271"
+          width="300"
+          height="169"
+        />
+        <rect
+          data-id="d625a594f21e5f7b"
+          class="file"
+          x="4171"
+          y="2093"
+          width="261"
+          height="147"
+        />
+        <rect
+          data-id="8ecbf0f7c27601b1"
+          class="file"
+          x="1099"
+          y="384"
+          width="721"
+          height="440"
+          style="--c: #a882ff"
+        />
+        <rect
+          data-id="0fdef523dfcaa72f"
+          class="text"
+          x="2269"
+          y="280"
+          width="1450"
+          height="180"
+          style="--c: #5900ff"
+        />
+        <rect
+          data-id="6640443b000fb449"
+          class="text"
+          x="2876"
+          y="460"
+          width="260"
+          height="60"
+          style="--c: #53dfdd"
+        />
+        <rect
+          data-id="d2f28977b10c3dd5"
+          class="text"
+          x="2613"
+          y="1390"
+          width="360"
+          height="60"
+        />
+        <rect
+          data-id="d482a5b2c5fe693b"
+          class="file"
+          x="2623"
+          y="1214"
+          width="350"
+          height="150"
+        />
+        <rect
+          data-id="86fbacd22678c5a4"
+          class="text"
+          x="2668"
+          y="1450"
+          width="260"
+          height="98"
+          style="--c: #44cf6e"
+        />
+        <rect
+          data-id="f6d2d6b2b0f7085f"
+          class="text"
+          x="2560"
+          y="2026"
+          width="518"
+          height="180"
+          style="--c: #a882ff"
+        />
+        <rect
+          data-id="a2f4abb2b89b4180"
+          class="file"
+          x="3100"
+          y="2116"
+          width="186"
+          height="105"
+        />
+        <rect
+          data-id="869ebabcbb041ab1"
+          class="file"
+          x="2320"
+          y="2113"
+          width="215"
+          height="121"
+        />
+        <rect
+          data-id="16781460a1b53c01"
+          class="file"
+          x="2909"
+          y="2216"
+          width="169"
+          height="95"
+        />
+        <rect
+          data-id="6b1c3ba252c5609c"
+          class="file"
+          x="2725"
+          y="2216"
+          width="165"
+          height="93"
+        />
+        <rect
+          data-id="1307b42f6d1250e9"
+          class="file"
+          x="2540"
+          y="2216"
+          width="165"
+          height="93"
+        />
+        <rect
+          data-id="58689f7465dd9527"
+          class="file"
+          x="3161"
+          y="680"
+          width="320"
+          height="180"
+        />
+        <rect
+          data-id="a75ccfb6d9252b63"
+          class="file"
+          x="2793"
+          y="682"
+          width="313"
+          height="176"
+        />
+        <rect
+          data-id="bcf8fce469573b96"
+          class="text"
+          x="2855"
+          y="865"
+          width="236"
+          height="60"
+        />
+        <rect
+          data-id="fc3c7adf275347dd"
+          class="text"
+          x="3190"
+          y="865"
+          width="260"
+          height="60"
+        />
+        <rect
+          data-id="46aeb6564a045838"
+          class="file"
+          x="1935"
+          y="1422"
+          width="273"
+          height="154"
+        />
+        <rect
+          data-id="ad6bf46c91058270"
+          class="text"
+          x="1931"
+          y="1290"
+          width="290"
+          height="111"
+          style="--c: #44cf6e"
+        />
+        <rect
+          data-id="b56de2958b9dd9bf"
+          class="text"
+          x="120"
+          y="1275"
+          width="556"
+          height="485"
+          style="--c: #a882ff"
+        />
+        <rect
+          data-id="d126a0aeb3a43643"
+          class="file"
+          x="1099"
+          y="1275"
+          width="300"
+          height="169"
+        />
+        <rect
+          data-id="5c08c10d3ce5aa95"
+          class="text"
+          x="1927"
+          y="900"
+          width="260"
+          height="60"
+        />
+        <rect
+          data-id="2488fe6b83fc911a"
+          class="file"
+          x="1892"
+          y="960"
+          width="331"
+          height="186"
+        />
+        <rect
+          data-id="533ce3f193f7024b"
+          class="text"
+          x="1020"
+          y="2473"
+          width="360"
+          height="180"
+          style="--c: #fe81fa"
+        />
+        <rect
+          data-id="5b8df2520f00adf6"
+          class="file"
+          x="1030"
+          y="2662"
+          width="340"
+          height="191"
+        />
+        <rect
+          data-id="c4c3a6feda237590"
+          class="text"
+          x="2185"
+          y="2920"
+          width="1450"
+          height="180"
+          style="--c: #5900ff"
+        />
+        <rect
+          data-id="1073ea3bdb267340"
+          class="text"
+          x="2600"
+          y="2495"
+          width="360"
+          height="180"
+          style="--c: #fe81fa"
+        />
+        <rect
+          data-id="26357c57e080e06c"
+          class="file"
+          x="2608"
+          y="2651"
+          width="345"
+          height="194"
+        />
+        <rect
+          data-id="84003bd38698ce11"
+          class="text"
+          x="760"
+          y="1980"
+          width="50"
+          height="50"
+          style="--c: #a882ff"
+        />
+        <rect
+          data-id="28060aa4bdb82ec9"
+          class="text"
+          x="760"
+          y="120"
+          width="50"
+          height="50"
+          style="--c: #a882ff"
+        />
+        <g>
+          <g data-a="eb8d11a45d53d324" data-b="cfd298caa5b2f797">
+            <path
+              d="M1016 1498C1056 1498 1064 1498.5 1104 1498.5"
+              stroke="#44cf6e"
+            />
+          </g>
+          <g data-a="cfd298caa5b2f797" data-b="46aeb6564a045838">
+            <path
+              d="M1394 1498.5C1583.3500808687443 1498.5 1745.6499191312557 1499 1935 1499"
+              stroke="#44cf6e"
+            />
+          </g>
+          <g data-a="46aeb6564a045838" data-b="86fbacd22678c5a4">
+            <path
+              d="M2208 1499C2369 1499 2507 1499 2668 1499"
+              stroke="#44cf6e"
+            />
+          </g>
+          <g data-a="86fbacd22678c5a4" data-b="f6d2d6b2b0f7085f">
+            <path
+              d="M2798 1548C2798 1763.54658429212 2344.45341570788 2116 2560 2116"
+              stroke="#ff00ff"
+            />
+          </g>
+          <g data-a="f6d2d6b2b0f7085f" data-b="86fbacd22678c5a4">
+            <path
+              d="M3078 2116C3299.642595184229 2116 2798 1769.6425951842289 2798 1548"
+              stroke="#ff00ff"
+            />
+          </g>
+          <g data-a="1073ea3bdb267340" data-b="cfd298caa5b2f797">
+            <path
+              d="M2600 2585C2001.1315899966003 2585 1249 2133.8684100033997 1249 1535"
+              stroke="#ff00ff"
+            />
+          </g>
+          <g data-a="12f6124f3763868e" data-b="75eb863e7a0597ea">
+            <path
+              d="M3680 1495C3722 1495 3758 1495 3800 1495"
+              stroke="#44cf6e"
+            />
+          </g>
+          <g data-a="86fbacd22678c5a4" data-b="12f6124f3763868e">
+            <path
+              d="M2928 1499C3065.207142671218 1499 3182.792857328782 1495 3320 1495"
+              stroke="#44cf6e"
+            />
+          </g>
+          <g data-a="58689f7465dd9527" data-b="f697417321f22ba9">
+            <path
+              d="M3481 770C3589.560527472005 770 3671.439472527995 852.5 3780 852.5"
+              stroke="#fb464c"
+            />
+          </g>
+          <g data-a="75eb863e7a0597ea" data-b="cb5695e12b405ee7">
+            <path
+              d="M3900 1495C3949.0003124990035 1495 3990.9996875009965 1495.5 4040 1495.5"
+              stroke="#44cf6e"
+            />
+          </g>
+          <g data-a="cb5695e12b405ee7" data-b="d625a594f21e5f7b">
+            <path
+              d="M4234 1536C4234 1767.3005525825652 4663.300552582566 2166.5 4432 2166.5"
+              stroke="#ff00ff"
+            />
+          </g>
+          <g data-a="185fa081d9ee040b" data-b="f697417321f22ba9">
+            <path
+              d="M4230 1271C4230 1132.7008315281687 3980 1103.2991684718313 3980 965"
+              stroke="#e0de71"
+            />
+          </g>
+          <g data-a="a79f824fb9f2bb79" data-b="75eb863e7a0597ea">
+            <path
+              d="M4034.5 1971C4034.5 1802.0706046154194 3850 1693.9293953845806 3850 1525"
+              stroke="#e0de71"
+            />
+          </g>
+          <g data-a="915ccd91c693a9f0" data-b="1073ea3bdb267340">
+            <path
+              d="M4034 2454C4034 2832.6859285740625 3338.6859285740625 2585 2960 2585"
+              stroke="#ff00ff"
+            />
+          </g>
+          <g data-a="cfd298caa5b2f797" data-b="533ce3f193f7024b">
+            <path
+              d="M1249 1535C1249 1863.747642577099 1200 2144.2523574229012 1200 2473"
+              stroke="#ff00ff"
+            />
+          </g>
+          <g data-a="cb5695e12b405ee7" data-b="0a30fd5f095367f2">
+            <path
+              d="M4428 1495.5C4603.703137422187 1495.5 4754.296862577813 1498.5 4930 1498.5"
+              stroke="#44cf6e"
+            />
+          </g>
+          <g data-a="f697417321f22ba9" data-b="2fd5b5ef8c045c1b">
+            <path
+              d="M4180 852.5C4443.255030816127 852.5 4759.5 1068.7449691838729 4759.5 1332"
+              stroke="#e0de71"
+            />
+          </g>
+          <g data-a="ad6bf46c91058270" data-b="2488fe6b83fc911a">
+            <path
+              d="M1931 1345.5C1827.7190088883729 1345.5 1788.7190088883729 1053 1892 1053"
+              stroke="#e0de71"
+            />
+          </g>
+          <g data-a="2488fe6b83fc911a" data-b="ad6bf46c91058270">
+            <path
+              d="M2223 1053C2325.377393134422 1053 2323.377393134422 1345.5 2221 1345.5"
+              stroke="#e0de71"
+            />
+          </g>
+          <g data-a="a75ccfb6d9252b63" data-b="b26735f14b5c981d">
+            <path
+              d="M2793 770C2579.441483429014 770 2454.558516570986 1030 2241 1030"
+              stroke="#fb464c"
+            />
+          </g>
+          <g data-a="12f6124f3763868e" data-b="d1729a4fb2dfb013">
+            <path
+              d="M3500 1533C3500 1770.6691358275195 3397.3308641724802 2198.5 3635 2198.5"
+              stroke="#e0de71"
+            />
+          </g>
+          <g data-a="0fdef523dfcaa72f" data-b="8ecbf0f7c27601b1">
+            <path
+              d="M2269 370C2091.789016988224 370 1997.210983011776 604 1820 604"
+              stroke="#a882ff"
+            />
+          </g>
+          <g data-a="a75ccfb6d9252b63" data-b="58689f7465dd9527">
+            <path d="M3106 770C3146 770 3121 770 3161 770" stroke="#fb464c" />
+          </g>
+          <g data-a="b56de2958b9dd9bf" data-b="28060aa4bdb82ec9">
+            <path
+              d="M398 1275C398 859.7011437530799 344.7011437530799 145 760 145"
+              stroke="#a882ff"
+            />
+          </g>
+          <g data-a="b56de2958b9dd9bf" data-b="84003bd38698ce11">
+            <path
+              d="M398 1760C398 1912.9900405255191 607.0099594744809 2005 760 2005"
+              stroke="#a882ff"
+            />
+          </g>
+        </g>
+        <rect id="view" />
+      </svg>
+    </main>
+    <script id="saved" type="application/json">
+      {}
+    </script>
+    <script>
+      const CONFIG = {
+        folder: "Canvas exports",
+        format: "folder",
+        copyAssets: true,
+        embed: false,
+        embedLimitMB: 2,
+        filename: "{name}",
+        ask: false,
+        openAfter: true,
+        defaultSize: "original",
+        theme: "dark",
+        grid: "dots",
+        solidBg: true,
+        bgDark: "#171a1f",
+        bgLight: "#f3f5f7",
+        autoHide: true,
+        groupState: "fold",
+        drawColor: "#ff5c5c",
+        drawWidth: 4,
+        drawOnStart: false,
+        includeAnnotations: true,
+        font: "",
+        fontSize: 0,
+        textColor: "",
+        textAlign: "left",
+        lineHeight: 1.45,
+        wheelZoom: true,
+        cursorZoom: true,
+        dragPan: true,
+        spaceDrag: true,
+        zoomArea: true,
+        leftDrag: "area",
+        defaultZoom: 100,
+        fitOnStart: true,
+        minZoom: 0.05,
+        maxZoom: 4,
+        minimap: true,
+        minimapPosition: "top-right",
+        minimapSize: 240,
+        minimapOpacity: 1,
+        minimapEdges: true,
+        minimapGroups: true,
+        toolbar: "solid",
+        radius: 12,
+        shadows: true,
+        edgeWidth: 2,
+        videoHoverPlay: true,
+        videoControlsOnHover: true,
+        videoHideControls: true,
+        videoHideDelay: 1000,
+        videoHideCursor: true,
+        width: 5470,
+        height: 3280,
+        id: "Amy Timeline/Amy Timline.canvas",
+        name: "Amy Timline",
+        built: 1797081744614,
+        collapsed: [],
+      };
+      const PRISTINE = document.documentElement.outerHTML;
+      (() => {
+        const $ = (s) => document.querySelector(s);
+        const main = $("main"),
+          world = $("#world"),
+          map = $("#map"),
+          view = $("#view"),
+          area = $("#area");
+        const C = CONFIG,
+          min = +C.minZoom || 0.05,
+          max = +C.maxZoom || 4;
+        const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+        let x = 0,
+          y = 0,
+          z = 1,
+          width = C.width,
+          height = C.height,
+          target = null,
+          pivot,
+          frame = 0,
+          drag = null,
+          space = false;
+        const touches = new Map();
+
+        function paint() {
+          if (frame) return;
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            if (target !== null) {
+              const next =
+                Math.abs(Math.log(target / z)) < 0.005
+                  ? target
+                  : z * Math.pow(target / z, 0.3);
+              scaleAt(next, pivot);
+              if (next === target) target = null;
+              else paint();
+            }
+            world.style.transform = `translate(${x}px,${y}px) scale(${z})`;
+            $("#pct").textContent = Math.round(z * 100) + "%";
+            for (const [k, v] of Object.entries({
+              x: -x / z,
+              y: -y / z,
+              width: main.clientWidth / z,
+              height: main.clientHeight / z,
+            }))
+              view.setAttribute(k, v);
+          });
+        }
+        function scaleAt(next, p) {
+          x = p.x - ((p.x - x) / z) * next;
+          y = p.y - ((p.y - y) / z) * next;
+          z = next;
+        }
+        const center = () => ({
+          x: main.clientWidth / 2,
+          y: main.clientHeight / 2,
+        });
+        const local = (e) => {
+          const r = main.getBoundingClientRect();
+          return { x: e.clientX - r.left, y: e.clientY - r.top };
+        };
+        // Single zoom path for wheel, buttons, keys and pinch.
+        function zoom(value, p, instant) {
+          value = clamp(value, Math.min(min, fitScale()), max);
+          pivot = p && C.cursorZoom ? p : center();
+          if (instant) {
+            target = null;
+            scaleAt(value, pivot);
+          } else target = value;
+          paint();
+        }
+        function bounds() {
+          const nodes = [...world.querySelectorAll(".node")];
+          if (!nodes.length) return [0, 0, width, height];
+          const l = Math.min(...nodes.map((n) => n.offsetLeft)),
+            t = Math.min(...nodes.map((n) => n.offsetTop));
+          return [
+            l,
+            t,
+            Math.max(...nodes.map((n) => n.offsetLeft + n.offsetWidth)) - l,
+            Math.max(...nodes.map((n) => n.offsetTop + n.offsetHeight)) - t,
+          ];
+        }
+        let box;
+        const fitScale = () =>
+          Math.min(
+            1,
+            main.clientWidth / (box[2] + 80),
+            main.clientHeight / (box[3] + 80),
+          );
+        function show(l, t, w, h, scale) {
+          target = null;
+          z = scale;
+          x = main.clientWidth / 2 - (l + w / 2) * z;
+          y = main.clientHeight / 2 - (t + h / 2) * z;
+          paint();
+        }
+        const fit = () => show(...box, fitScale());
+        function resize(w, h) {
+          const needW = Math.ceil(box[0] + box[2]),
+            needH = Math.ceil(box[1] + box[3]);
+          width = clamp(Math.round(w) || C.width, needW, 100000);
+          height = clamp(Math.round(h) || C.height, needH, 100000);
+          $("#note").textContent =
+            w < needW || h < needH
+              ? `Expanded to ${width} × ${height} so no cards are cut off.`
+              : "";
+          world.style.width = width + "px";
+          world.style.height = height + "px";
+          $("#w").value = width;
+          $("#h").value = height;
+          map.setAttribute("viewBox", `0 0 ${width} ${height}`);
+          $("#map .ws").setAttribute("width", width);
+          $("#map .ws").setAttribute("height", height);
+          paint();
+        }
+
+        const actions = {
+          in: () => zoom((target ?? z) * 1.2),
+          out: () => zoom((target ?? z) / 1.2),
+          actual: () => zoom(1),
+          fit,
+          map: () =>
+            (map.style.display = map.style.display === "none" ? "" : "none"),
+          full: () =>
+            document.fullscreenElement
+              ? document.exitFullscreen()
+              : document.documentElement.requestFullscreen?.(),
+          size: () => {
+            resize(+$("#w").value, +$("#h").value);
+            fit();
+          },
+        };
+        $("header").addEventListener("click", (e) =>
+          actions[e.target.dataset.do]?.(),
+        );
+        $("#preset").addEventListener("change", (e) => {
+          const [w, h] = (e.target.value || `${C.width}x${C.height}`).split(
+            "x",
+          );
+          $("#w").value = w;
+          $("#h").value = h;
+        });
+
+        main.addEventListener(
+          "wheel",
+          (e) => {
+            if (map.contains(e.target)) {
+              e.preventDefault();
+              return;
+            }
+            if (!e.ctrlKey)
+              for (let el = e.target; el && el !== main; el = el.parentElement)
+                if (
+                  el.classList?.contains("content") &&
+                  (el.scrollHeight > el.clientHeight + 1 ||
+                    el.scrollWidth > el.clientWidth + 1)
+                )
+                  return;
+            e.preventDefault();
+            if (!C.wheelZoom) {
+              x -= e.deltaX;
+              y -= e.deltaY;
+              target = null;
+              return paint();
+            }
+            const delta = clamp(
+              e.deltaY * (e.deltaMode === 1 ? 33 : 1),
+              -200,
+              200,
+            );
+            zoom(
+              (target ?? z) * Math.exp(-delta * (e.ctrlKey ? 0.01 : 0.0015)),
+              local(e),
+            );
+          },
+          { passive: false },
+        );
+
+        function mapMove(e) {
+          const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+            map.getScreenCTM().inverse(),
+          );
+          target = null;
+          x = main.clientWidth / 2 - p.x * z;
+          y = main.clientHeight / 2 - p.y * z;
+          paint();
+        }
+        main.addEventListener("pointerdown", (e) => {
+          const p = local(e),
+            onMap = map.contains(e.target),
+            forced = e.button === 1 || (space && e.button === 0);
+          if (e.button > 1) return;
+          if (e.pointerType === "touch") touches.set(e.pointerId, p);
+          if (!onMap && !forced && e.target.closest(".content")) return;
+          e.preventDefault();
+          main.focus();
+          target = null;
+          let mode = onMap ? "map" : "pan";
+          if (!onMap && !forced && e.pointerType !== "touch") {
+            const wantArea =
+              C.zoomArea && (C.leftDrag === "area") !== e.shiftKey;
+            if (wantArea) mode = "area";
+            else if (!C.dragPan) return;
+          }
+          drag = { mode, start: p, last: p };
+          main.setPointerCapture(e.pointerId);
+          if (onMap) mapMove(e);
+        });
+        main.addEventListener("pointermove", (e) => {
+          const p = local(e);
+          if (touches.size === 2 && touches.has(e.pointerId)) {
+            const [a, b] = [...touches.values()];
+            const before = Math.hypot(a.x - b.x, a.y - b.y);
+            touches.set(e.pointerId, p);
+            const [c, d] = [...touches.values()];
+            return zoom(
+              (z * Math.hypot(c.x - d.x, c.y - d.y)) / (before || 1),
+              { x: (c.x + d.x) / 2, y: (c.y + d.y) / 2 },
+              true,
+            );
+          }
+          if (!drag) return;
+          if (drag.mode === "map") return mapMove(e);
+          if (drag.mode === "pan") {
+            x += p.x - drag.last.x;
+            y += p.y - drag.last.y;
+            drag.last = p;
+            return paint();
+          }
+          drag.last = p;
+          area.hidden = false;
+          Object.assign(area.style, {
+            left: Math.min(p.x, drag.start.x) + "px",
+            top: Math.min(p.y, drag.start.y) + "px",
+            width: Math.abs(p.x - drag.start.x) + "px",
+            height: Math.abs(p.y - drag.start.y) + "px",
+          });
+        });
+        function end(e) {
+          touches.delete(e.pointerId);
+          if (drag?.mode === "area" && !area.hidden && e.type === "pointerup") {
+            const w = Math.abs(drag.last.x - drag.start.x),
+              h = Math.abs(drag.last.y - drag.start.y);
+            if (w > 12 && h > 12)
+              show(
+                (Math.min(drag.start.x, drag.last.x) - x) / z,
+                (Math.min(drag.start.y, drag.last.y) - y) / z,
+                w / z,
+                h / z,
+                clamp(
+                  z * Math.min(main.clientWidth / w, main.clientHeight / h),
+                  min,
+                  max,
+                ),
+              );
+          }
+          drag = null;
+          area.hidden = true;
+        }
+        main.addEventListener("pointerup", end);
+        main.addEventListener("pointercancel", end);
+        addEventListener("keydown", (e) => {
+          if (
+            e.ctrlKey ||
+            e.metaKey ||
+            e.altKey ||
+            e.target.closest("input,select,video,audio")
+          )
+            return;
+          if (
+            e.code === "Space" &&
+            C.spaceDrag &&
+            !e.target.closest("button,summary,a")
+          ) {
+            space = true;
+            e.preventDefault();
+          }
+          if (e.key === "Escape") {
+            drag = null;
+            area.hidden = true;
+          }
+          const act = {
+            "+": "in",
+            "=": "in",
+            "-": "out",
+            0: "fit",
+            1: "actual",
+          }[e.key];
+          if (act) actions[act]();
+        });
+        addEventListener("keyup", (e) => {
+          if (e.code === "Space") space = false;
+        });
+        addEventListener("blur", () => (space = false));
+        // Focusing a link can scroll the clipped container; undo that.
+        main.addEventListener("scroll", () => main.scrollTo(0, 0));
+        new ResizeObserver(paint).observe(main);
+
+        box = bounds();
+        const preset =
+          C.defaultSize === "original"
+            ? [C.width, C.height]
+            : C.defaultSize.split("x").map(Number);
+        resize(...preset);
+        if (!C.minimap) actions.map();
+        if (C.fitOnStart) fit();
+        else show(...box, clamp(C.defaultZoom / 100, min, max));
+      })();
+
+      (() => {
+        const $ = (s) => document.querySelector(s),
+          $$ = (s) => [...document.querySelectorAll(s)];
+        const main = $("main"),
+          world = $("#world"),
+          root = document.documentElement,
+          ink = $("#ink"),
+          C = CONFIG;
+        const KEY = "ece:" + C.id,
+          NS = "http://www.w3.org/2000/svg";
+        const read = (store, k) => {
+          try {
+            return JSON.parse(window[store].getItem(k));
+          } catch {
+            return null;
+          }
+        };
+        const write = (store, k, v) => {
+          try {
+            window[store].setItem(k, JSON.stringify(v));
+            return true;
+          } catch {
+            return false;
+          }
+        };
+
+        // Saved state: the newer of what is embedded in the file and what this browser holds.
+        const embedded = JSON.parse($("#saved").textContent),
+          local = read("localStorage", KEY);
+        const state = {
+          t: 0,
+          strokes: [],
+          styles: {},
+          ...((local?.t ?? -1) >= (embedded.t ?? 0) ? local : embedded),
+        };
+        function save() {
+          state.t = Date.now();
+          $("#status").textContent = write("localStorage", KEY, state)
+            ? ""
+            : "This browser can’t store changes. Use Save copy.";
+        }
+
+        // Background
+        function background() {
+          const theme = C.theme,
+            bg = state.bg ?? {
+              on: C.solidBg,
+              color: theme === "light" ? C.bgLight : C.bgDark,
+            };
+          $("#solid").checked = bg.on;
+          $("#bg").value = bg.color;
+          const [r, g, b] = [1, 3, 5].map((i) =>
+            parseInt(bg.color.slice(i, i + 2), 16),
+          );
+          root.dataset.theme = bg.on
+            ? 0.299 * r + 0.587 * g + 0.114 * b > 140
+              ? "light"
+              : "dark"
+            : theme;
+          bg.on
+            ? root.style.setProperty("--bg", bg.color)
+            : root.style.removeProperty("--bg");
+          document.body.classList.toggle("grid-" + C.grid, !bg.on);
+        }
+        for (const id of ["solid", "bg"])
+          $("#" + id).addEventListener("input", () => {
+            state.bg = { on: $("#solid").checked, color: $("#bg").value };
+            background();
+            save();
+          });
+
+        // Group folding
+        const groups = $$(".node.group").map((n) => n.dataset.id);
+        const initial =
+          C.groupState === "fold"
+            ? groups
+            : C.groupState === "unfold"
+              ? []
+              : C.collapsed;
+        const folded = new Set(
+          read("sessionStorage", KEY + ":fold:" + C.built) ?? initial,
+        );
+        function fold() {
+          const hidden = new Set();
+          for (const n of $$("#world .node")) {
+            n.hidden = (n.dataset.g || "")
+              .split(" ")
+              .some((g) => folded.has(g));
+            if (n.hidden) hidden.add(n.dataset.id);
+          }
+          for (const e of $$("[data-a]"))
+            e.toggleAttribute(
+              "hidden",
+              hidden.has(e.dataset.a) || hidden.has(e.dataset.b),
+            );
+          for (const r of $$("#map rect[data-id]"))
+            r.toggleAttribute("hidden", hidden.has(r.dataset.id));
+          for (const b of $$("[data-fold]")) {
+            const off = folded.has(b.dataset.fold);
+            b.textContent = off ? "▸" : "▾";
+            b.setAttribute("aria-expanded", !off);
+            b.closest(".group").classList.toggle("folded", off);
+          }
+          write("sessionStorage", KEY + ":fold:" + C.built, [...folded]);
+        }
+
+        // Drawing
+        let draw = false,
+          tool = "pen",
+          stroke = null,
+          erasing = null,
+          undo = [],
+          redo = [];
+        const pathD = (p) =>
+          p.length < 2
+            ? `M${p[0]}l.1 0`
+            : `M${p[0]}` +
+              p
+                .slice(1, -1)
+                .map(
+                  (q, i) =>
+                    `Q${q} ${(q[0] + p[i + 2][0]) / 2},${(q[1] + p[i + 2][1]) / 2}`,
+                )
+                .join("") +
+              `L${p.at(-1)}`;
+        function element(s) {
+          const el = document.createElementNS(NS, "path");
+          el.setAttribute("d", pathD(s.p));
+          el.setAttribute("stroke", s.c);
+          el.setAttribute("stroke-width", s.w);
+          return el;
+        }
+        const render = () => ink.replaceChildren(...state.strokes.map(element));
+        const snapshot = () => {
+          undo.push([...state.strokes]);
+          if (undo.length > 100) undo.shift();
+          redo = [];
+        };
+        function step(from, to) {
+          if (!from.length) return;
+          to.push(state.strokes);
+          state.strokes = from.pop();
+          render();
+          save();
+        }
+        function point(e) {
+          const r = world.getBoundingClientRect(),
+            z = r.width / world.offsetWidth;
+          return [
+            Math.round(((e.clientX - r.left) / z) * 10) / 10,
+            Math.round(((e.clientY - r.top) / z) * 10) / 10,
+          ];
+        }
+        function near([x, y], s) {
+          const reach = 8 + s.w / 2;
+          return s.p.some((a, i) => {
+            const b = s.p[i + 1] ?? a,
+              dx = b[0] - a[0],
+              dy = b[1] - a[1];
+            const k = Math.max(
+              0,
+              Math.min(
+                1,
+                ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1),
+              ),
+            );
+            return Math.hypot(x - a[0] - k * dx, y - a[1] - k * dy) < reach;
+          });
+        }
+        function erase(p) {
+          const left = state.strokes.filter((s) => !near(p, s));
+          if (left.length === state.strokes.length) return;
+          if (!erasing.changed) {
+            snapshot();
+            erasing.changed = true;
+          }
+          state.strokes = left;
+          render();
+        }
+        let space = false;
+        addEventListener("keydown", (e) => {
+          if (e.code === "Space") space = true;
+          if (!draw || !(e.ctrlKey || e.metaKey)) return;
+          const k = e.key.toLowerCase();
+          if (k === "z" || k === "y") {
+            e.preventDefault();
+            k === "y" || e.shiftKey ? step(redo, undo) : step(undo, redo);
+          }
+        });
+        addEventListener("keyup", (e) => {
+          if (e.code === "Space") space = false;
+        });
+        main.addEventListener(
+          "pointerdown",
+          (e) => {
+            if (e.target.closest("[data-fold]"))
+              return e.stopImmediatePropagation();
+            if (!draw || e.button !== 0 || space || e.target.closest("#map"))
+              return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if (stroke || erasing) return;
+            main.setPointerCapture(e.pointerId);
+            if (tool === "eraser") {
+              erasing = { id: e.pointerId };
+              return erase(point(e));
+            }
+            snapshot();
+            stroke = {
+              c: $("#pen-color").value,
+              w: +$("#pen-width").value,
+              p: [point(e)],
+              id: e.pointerId,
+            };
+            stroke.el = element(stroke);
+            ink.append(stroke.el);
+          },
+          true,
+        );
+        main.addEventListener(
+          "pointermove",
+          (e) => {
+            const active = stroke ?? erasing;
+            if (!active || e.pointerId !== active.id) return;
+            e.stopImmediatePropagation();
+            for (const c of e.getCoalescedEvents?.().length
+              ? e.getCoalescedEvents()
+              : [e])
+              erasing ? erase(point(c)) : stroke.p.push(point(c));
+            if (stroke) stroke.el.setAttribute("d", pathD(stroke.p));
+          },
+          true,
+        );
+        function finish(e) {
+          const active = stroke ?? erasing;
+          if (!active || e.pointerId !== active.id) return;
+          if (stroke) {
+            state.strokes.push({ c: stroke.c, w: stroke.w, p: stroke.p });
+            save();
+          } else if (erasing.changed) save();
+          stroke = erasing = null;
+        }
+        main.addEventListener("pointerup", finish, true);
+        main.addEventListener("pointercancel", finish, true);
+
+        // Text styling (kept beside the Markdown, never inside it)
+        const selected = new Set();
+        let styling = false;
+        const textCards = () => $$("article.text:not([hidden])");
+        function applyStyle(card) {
+          const s = state.styles[card.dataset.id] ?? {},
+            c = card.querySelector(".content");
+          c.removeAttribute("style");
+          Object.assign(c.style, s);
+        }
+        function select() {
+          for (const c of $$("article.text"))
+            c.classList.toggle("selected", selected.has(c));
+          $("#count").textContent = selected.size
+            ? `${selected.size} selected`
+            : "Click a text card (Shift-click for more)";
+        }
+        function change(prop, value) {
+          for (const card of selected) {
+            const s = (state.styles[card.dataset.id] ??= {});
+            value ? (s[prop] = value) : delete s[prop];
+            applyStyle(card);
+          }
+          if (selected.size) save();
+        }
+        main.addEventListener("click", (e) => {
+          const b = e.target.closest("[data-fold]");
+          if (b) {
+            folded.has(b.dataset.fold)
+              ? folded.delete(b.dataset.fold)
+              : folded.add(b.dataset.fold);
+            return fold();
+          }
+          if (!styling) return;
+          const card = e.target.closest("article.text");
+          if (!card) return;
+          e.preventDefault();
+          if (!(e.shiftKey || e.ctrlKey || e.metaKey)) selected.clear();
+          selected.has(card) ? selected.delete(card) : selected.add(card);
+          select();
+        });
+        for (const el of $$("[data-style]"))
+          el.addEventListener(el.type === "color" ? "input" : "change", () => {
+            change(
+              el.dataset.style,
+              el.dataset.style === "fontSize" && el.value
+                ? el.value + "px"
+                : el.value,
+            );
+          });
+        for (const el of $$("[data-toggle]"))
+          el.addEventListener("click", () => {
+            const prop = el.dataset.toggle,
+              on = el.dataset.value;
+            change(
+              prop,
+              [...selected].every(
+                (c) => state.styles[c.dataset.id]?.[prop] === on,
+              )
+                ? ""
+                : on,
+            );
+          });
+
+        // Modes and menu actions
+        function mode(name) {
+          draw = name === "draw" && !draw;
+          styling = name === "text" && !styling;
+          document.body.classList.toggle("drawing", draw);
+          document.body.classList.toggle("styling", styling);
+          $("#draw-panel").hidden = !draw;
+          $("#text-panel").hidden = !styling;
+          $('[data-mode="draw"]').setAttribute("aria-pressed", draw);
+          $('[data-mode="text"]').setAttribute("aria-pressed", styling);
+          if (!styling) selected.clear();
+          select();
+        }
+        function download(name, type, text) {
+          const a = Object.assign(document.createElement("a"), {
+            href: URL.createObjectURL(new Blob([text], { type })),
+            download: name,
+          });
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+        const run = {
+          foldAll: () => {
+            groups.forEach((g) => folded.add(g));
+            fold();
+          },
+          unfoldAll: () => {
+            folded.clear();
+            fold();
+          },
+          pen: () => (tool = "pen"),
+          eraser: () => (tool = "eraser"),
+          undo: () => step(undo, redo),
+          redo: () => step(redo, undo),
+          clear: () => {
+            if (!state.strokes.length) return;
+            snapshot();
+            state.strokes = [];
+            render();
+            save();
+          },
+          selectAll: () => {
+            textCards().forEach((c) => selected.add(c));
+            select();
+          },
+          reset: () => {
+            for (const c of selected) {
+              delete state.styles[c.dataset.id];
+              applyStyle(c);
+            }
+            save();
+          },
+          copy: () =>
+            download(
+              C.name + ".html",
+              "text/html",
+              "<!doctype html>" +
+                PRISTINE.replace(
+                  /(<script id="saved" type="application\/json">)[\s\S]*?(<\/script>)/,
+                  (m, a, b) =>
+                    a + JSON.stringify(state).replace(/</g, "\\u003c") + b,
+                ),
+            ),
+          data: () =>
+            download(
+              C.name + ".annotations.json",
+              "application/json",
+              JSON.stringify(state),
+            ),
+          load: () => $("#file").click(),
+        };
+        document.addEventListener("click", (e) => {
+          const t = e.target.closest("[data-mode],[data-run]");
+          if (!t) return;
+          if (t.dataset.mode) return mode(t.dataset.mode);
+          run[t.dataset.run]();
+          if (t.dataset.run === "pen" || t.dataset.run === "eraser")
+            for (const b of $$('[data-run="pen"],[data-run="eraser"]'))
+              b.setAttribute("aria-pressed", b === t);
+        });
+        $("#file").addEventListener("change", async (e) => {
+          try {
+            const data = JSON.parse(await e.target.files[0].text());
+            if (!Array.isArray(data.strokes) || typeof data.styles !== "object")
+              throw 0;
+            snapshot();
+            Object.assign(state, data);
+            render();
+            $$("article.text").forEach(applyStyle);
+            background();
+            save();
+          } catch {
+            $("#status").textContent =
+              "That file isn’t a saved annotations file.";
+          }
+          e.target.value = "";
+        });
+
+        // Videos keep their controls on touch screens. Where a mouse is available, the Video settings apply.
+        if (matchMedia("(any-hover: hover)").matches)
+          for (const v of $$("#world video")) {
+            const onHover = C.videoControlsOnHover;
+            let autoMuted = false,
+              idle = 0,
+              pressed = false;
+            const show = () => {
+              v.controls = true;
+              v.style.cursor = "";
+            };
+            // Back to the resting state: controls only while hovered or focused (or always, if that setting is off).
+            const rest = () => {
+              clearTimeout(idle);
+              v.style.cursor = "";
+              v.controls =
+                !onHover ||
+                document.fullscreenElement === v ||
+                v.matches(":hover, :focus-visible");
+            };
+            if (onHover) {
+              v.controls = false;
+              v.tabIndex = 0;
+              v.addEventListener("pointerenter", show);
+              v.addEventListener("focus", show);
+              v.addEventListener("blur", rest);
+            }
+            v.addEventListener("pointerleave", rest);
+            if (C.videoHoverPlay) {
+              // Play on hover, pause on leave. Browsers may block sound before the first click, so fall back to muted.
+              v.addEventListener("pointerenter", (e) => {
+                if (e.pointerType === "touch") return;
+                if (autoMuted) v.muted = autoMuted = false;
+                v.play().catch((error) => {
+                  if (error.name !== "NotAllowedError" || !v.matches(":hover"))
+                    return;
+                  v.muted = autoMuted = true;
+                  v.play().catch(() => {});
+                });
+              });
+              v.addEventListener("pointerleave", () => {
+                if (document.fullscreenElement !== v) v.pause();
+              });
+            }
+            if (C.videoHideControls) {
+              // Hide the controls (and optionally the cursor) when the mouse stops moving; moving it brings them back.
+              const wake = () => {
+                show();
+                clearTimeout(idle);
+                idle = setTimeout(
+                  () => {
+                    if (
+                      pressed ||
+                      !v.matches(":hover") ||
+                      document.fullscreenElement === v
+                    )
+                      return;
+                    v.controls = false;
+                    if (C.videoHideCursor) v.style.cursor = "none";
+                  },
+                  Math.max(0, Number(C.videoHideDelay) || 0),
+                );
+              };
+              v.addEventListener("pointermove", (e) => {
+                if (e.pointerType !== "touch") wake();
+              });
+              v.addEventListener("pointerdown", () => {
+                pressed = true;
+                clearTimeout(idle);
+                show();
+              });
+              addEventListener("pointerup", () => {
+                if (pressed) {
+                  pressed = false;
+                  wake();
+                }
+              });
+            }
+          }
+
+        $("#pen-color").value = C.drawColor;
+        $("#pen-width").value = C.drawWidth;
+        background();
+        fold();
+        render();
+        $$("article.text").forEach(applyStyle);
+        if (C.drawOnStart) mode("draw");
+      })();
+    </script>
+  </body>
+</html>

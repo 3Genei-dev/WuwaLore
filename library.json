@@ -1,0 +1,13 @@
+[
+  {
+    "id": "aemeath-timeline",
+    "title": "Aemeath — Story Timeline",
+    "description": "A visual breakdown of Aemeath's story, key events and connections. Replace this sample with your own export.",
+    "category": "Timeline",
+    "tags": ["Wuthering Waves", "Aemeath", "Lore"],
+    "thumbnail": "thumbnails/aemeath-timeline.svg",
+    "path": "canvases/aemeath-timeline/",
+    "date": "2026-12-12",
+    "featured": true
+  }
+]

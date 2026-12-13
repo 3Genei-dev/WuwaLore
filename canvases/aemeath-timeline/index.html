@@ -169,7 +169,7 @@
         bottom: 100%;
         left: 0;
         white-space: nowrap;
-        font-size: 18px;
+        font-size: 36px;
         color: var(--c, var(--text));
       }
       .content {
@@ -1326,7 +1326,7 @@
             left: 120px;
             top: 1275px;
             width: 556px;
-            height: 485px;
+            height: 400px;
             --c: #f20a0a;
           "
         >
@@ -1334,22 +1334,18 @@
             <h2 data-heading="Instructions" dir="auto">Instructions</h2>
             <ol>
               <li dir="auto">
-                <strong>Open the Big Groups:</strong> Open the blue-colored
-                groups using the arrow next to
-                <strong>"OPEN THE GROUP IF CLOSED"</strong>.
+                Use <strong>Settings</strong> to your Preference
               </li>
               <li dir="auto">
                 <strong>Follow the Numbering:</strong> Follow the numbered
-                groups in sequence to explore the timeline in the correct order.
+                groups 1,2,3,....13 in sequence to explore the timeline in the
+                correct order.
               </li>
               <li dir="auto">
-                <strong>Watch the Videos:</strong> Play the videos to understand
-                the context behind each event.
+                <strong>Watch the Videos:</strong> Play the videos or Hover over
+                them to understand the context behind each event.
               </li>
             </ol>
-            <ul>
-              <li dir="auto">Use Setting above to change your preference .</li>
-            </ul>
             <h3 data-heading="Arrow &amp; Box Color Guide" dir="auto">
               Arrow &amp; Box Color Guide
             </h3>
@@ -1696,20 +1692,6 @@
           </g>
           <g data-a="a75ccfb6d9252b63" data-b="58689f7465dd9527">
             <path d="M3106 770C3146 770 3121 770 3161 770" stroke="#fb464c" />
-          </g>
-          <g data-a="b56de2958b9dd9bf" data-b="28060aa4bdb82ec9">
-            <path
-              d="M398 1275C398 859.7011437530799 344.7011437530799 145 760 145"
-              stroke="#a882ff"
-            />
-            <polygon fill="#a882ff" points="760,145 748,139 748,151" />
-          </g>
-          <g data-a="b56de2958b9dd9bf" data-b="84003bd38698ce11">
-            <path
-              d="M398 1760C398 1912.9900405255191 607.0099594744809 2005 760 2005"
-              stroke="#a882ff"
-            />
-            <polygon fill="#a882ff" points="760,2005 748,1999 748,2011" />
           </g></svg
         ><svg id="ink"></svg>
       </div>
@@ -2859,8 +2841,12 @@
             : C.groupState === "unfold"
               ? []
               : C.collapsed;
+        // Groups that are always open when the page loads
+        const ALWAYS_OPEN = ["659e4a66bf86b8f5", "05dfee62b0a1d685"];
         const folded = new Set(
-          read("sessionStorage", KEY + ":fold:" + C.built) ?? initial,
+          (read("sessionStorage", KEY + ":fold:" + C.built) ?? initial).filter(
+            (id) => !ALWAYS_OPEN.includes(id),
+          ),
         );
         function fold() {
           const hidden = new Set();

@@ -1,0 +1,1792 @@
+<!doctype html>
+<html
+  lang="en"
+  data-theme="dark"
+  style="--radius: 6px; --edge: 2px; --map: 240px; --map-alpha: 1"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Wuwa Timeline</title>
+    <meta
+      name="description"
+      content="Timelines, lore investigations and knowledge maps from Wuthering Waves."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Wuwa Lore Library" />
+    <meta property="og:title" content="Wuwa Timeline" />
+    <meta
+      property="og:description"
+      content="Timelines, lore investigations and knowledge maps from Wuthering Waves."
+    />
+    <meta property="og:url" content="https://3genei-dev.github.io/WuwaLore/" />
+    <meta
+      property="og:image"
+      content="https://3genei-dev.github.io/WuwaLore/assets/og-preview.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:image"
+      content="https://3genei-dev.github.io/WuwaLore/assets/og-preview.png"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #171a1f;
+        --panel: #20242b;
+        --card: #202020;
+        --line: #454d5a;
+        --text: #e6e9ee;
+        --accent: #7cb7ff;
+        --cyan: #7fe4ff;
+        --red: #fb5a46;
+        color-scheme: dark;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      :root[data-theme="light"] {
+        --bg: #f3f5f7;
+        --panel: #fff;
+        --line: #c3cad4;
+        --text: #1d232b;
+        --accent: #1967d2;
+        color-scheme: light;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+        z-index: 3;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      button,
+      summary,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 4px 10px;
+      }
+      button,
+      summary {
+        cursor: pointer;
+      }
+      button:hover,
+      summary:hover {
+        border-color: var(--accent);
+      }
+      #pct {
+        min-width: 64px;
+      }
+      details {
+        position: relative;
+      }
+      details > div {
+        position: absolute;
+        right: 0;
+        top: 36px;
+        display: grid;
+        gap: 6px;
+        width: 200px;
+        padding: 10px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        z-index: 5;
+      }
+      main {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+        touch-action: none;
+        cursor: grab;
+        user-select: none;
+      }
+      .grid-dots main {
+        background-image: radial-gradient(var(--line) 1px, transparent 1px);
+        background-size: 24px 24px;
+      }
+      #world {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform-origin: 0 0;
+        outline: 1px dashed var(--line);
+      }
+      .node {
+        position: absolute;
+        border: 2px solid var(--c, #2c2c2c);
+        border-radius: var(--radius);
+      }
+      article {
+        background: #202020;
+        color: #e6e9ee;
+        display: flex;
+        z-index: 1;
+      }
+      .group {
+        background: color-mix(in srgb, var(--c, var(--line)) 7%, transparent);
+      }
+      .group b {
+        position: absolute;
+        bottom: 100%;
+        left: 0;
+        white-space: nowrap;
+        font-size: 30px;
+        color: var(--c, var(--text));
+      }
+      .group b button {
+        padding: 4px 16px;
+        font-size: 30px;
+        line-height: 1.2;
+      }
+      .group.folded {
+        border-style: dashed;
+      }
+      .content {
+        flex: 1;
+        min-width: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 14px 22px;
+        user-select: text;
+        cursor: auto;
+        font-size: 13.5px;
+        line-height: 1.5;
+        font-style: italic;
+      }
+      .content p {
+        margin: 0 0 14px;
+      }
+      .content .s {
+        padding-left: 22px;
+      }
+      .content .s2 {
+        padding-left: 44px;
+      }
+      .content .s3 {
+        padding-left: 68px;
+      }
+      .content.h {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        text-align: center;
+        color: var(--cyan);
+        font-style: normal;
+        font-weight: 700;
+        padding: 28px 16px 36px;
+      }
+      .content.h big {
+        font-size: 68px;
+        line-height: 1.3;
+      }
+      .content.h span {
+        font-size: 30px;
+      }
+      .content.hd {
+        font-style: normal;
+        background: #000;
+      }
+      .pin::before {
+        content: "📍 ";
+        font-size: 12px;
+      }
+      #edges,
+      #ink {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+      }
+      #edges {
+        z-index: 0;
+      }
+      #ink {
+        z-index: 2;
+      }
+      #ink path {
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #map {
+        position: absolute;
+        width: min(var(--map), 45vw);
+        height: calc(min(var(--map), 45vw) * 0.7);
+        opacity: var(--map-alpha);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        cursor: crosshair;
+        z-index: 2;
+        top: 12px;
+        right: 12px;
+      }
+      #map rect {
+        fill: color-mix(in srgb, var(--c, var(--line)) 55%, transparent);
+      }
+      #map rect.group {
+        fill: color-mix(in srgb, var(--c, var(--line)) 15%, transparent);
+      }
+      #map rect.ws {
+        fill: var(--bg);
+      }
+      #map #view {
+        fill: #7cb7ff22;
+        stroke: var(--accent);
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      #area {
+        position: absolute;
+        border: 2px solid var(--accent);
+        background: #7cb7ff22;
+        pointer-events: none;
+        z-index: 4;
+      }
+      .autohide .content {
+        scrollbar-width: thin;
+        scrollbar-color: transparent transparent;
+      }
+      .autohide .content:hover {
+        scrollbar-color: var(--line) transparent;
+      }
+      article.text .content {
+        text-align: var(--align, left);
+      }
+      .drawing main {
+        cursor: crosshair;
+      }
+      .drawing #world * {
+        pointer-events: none !important;
+        user-select: none;
+      }
+      .styling article.text {
+        cursor: pointer;
+      }
+      article.selected {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .panel {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        padding: 6px 12px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+      }
+      [aria-pressed="true"] {
+        border-color: var(--accent);
+        box-shadow: inset 0 0 0 1px var(--accent);
+      }
+      input[type="color"] {
+        width: 38px;
+        height: 30px;
+        padding: 2px;
+      }
+      .panel input[type="number"] {
+        width: 72px;
+      }
+      #status:not(:empty) {
+        padding: 4px 12px;
+        background: var(--panel);
+      }
+      @media (max-width: 600px) {
+        header {
+          flex-wrap: nowrap;
+        }
+        nav {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+        }
+        nav > * {
+          flex: none;
+        }
+        button,
+        summary {
+          min-height: 40px;
+          white-space: nowrap;
+        }
+        details > div {
+          position: fixed;
+          top: 60px;
+          right: 8px;
+        }
+        #map {
+          width: 110px;
+          height: 77px;
+        }
+      }
+    </style>
+  </head>
+  <body class="grid-dots autohide">
+    <header>
+      <strong>Wuwa Timeline</strong>
+      <nav>
+        <button data-do="out" title="Zoom out (−)">−</button
+        ><button data-do="actual" id="pct" title="100% (1)">100%</button
+        ><button data-do="in" title="Zoom in (+)">+</button
+        ><button data-do="fit" title="Fit (0)">Fit</button>
+        <details>
+          <summary>Canvas size</summary>
+          <div>
+            <select id="preset">
+              <option value="">Original</option>
+              <option>1920x1080</option>
+              <option>2560x1440</option>
+              <option>1440x1080</option>
+              <option value="1123x794">A4 landscape</option>
+              <option value="794x1123">A4 portrait</option>
+            </select>
+            <input id="w" type="number" aria-label="Width" /><input
+              id="h"
+              type="number"
+              aria-label="Height"
+            /><button data-do="size">Apply</button>
+            <p id="note" role="status"></p>
+          </div>
+        </details>
+        <details>
+          <summary title="Group folding" style="color: #44cf6e">
+            Open all boxes?
+          </summary>
+          <div>
+            <button data-run="foldAll">CLOSE ALL</button
+            ><button data-run="unfoldAll">OPEN ALL</button>
+          </div>
+        </details>
+        <button
+          data-mode="draw"
+          aria-pressed="false"
+          title="Draw on the canvas"
+        >
+          ✎ Draw</button
+        ><button data-mode="text" aria-pressed="false" title="Style text cards">
+          Aa Text
+        </button>
+        <details>
+          <summary title="Background and saving">Color Settings</summary>
+          <div>
+            <label><input id="solid" type="checkbox" /> Solid background</label
+            ><label>Colour <input id="bg" type="color" /></label>
+            <button data-run="copy">Save copy</button
+            ><button data-run="data">Download annotations</button
+            ><button data-run="load">Load annotations</button
+            ><input id="file" type="file" accept=".json" hidden />
+          </div>
+        </details>
+        <button data-do="map">Minimap</button
+        ><button data-do="full">Fullscreen</button>
+      </nav>
+    </header>
+    <div class="panel" id="draw-panel" hidden>
+      <button data-run="pen" aria-pressed="true">Pen</button
+      ><button
+        data-run="eraser"
+        aria-pressed="false"
+        title="Removes whole strokes"
+      >
+        Eraser</button
+      ><input id="pen-color" type="color" title="Pen colour" /><label
+        >Width <input id="pen-width" type="range" min="1" max="30" /></label
+      ><button data-run="undo" title="Ctrl+Z">Undo</button
+      ><button data-run="redo" title="Ctrl+Y">Redo</button
+      ><button data-run="clear">Clear all</button>
+    </div>
+    <div class="panel" id="text-panel" hidden>
+      <span id="count"></span><button data-run="selectAll">Select all</button>
+      <select data-style="fontFamily" title="Font">
+        <option value="">Font</option>
+        <option value="system-ui">Sans</option>
+        <option value="Georgia,serif">Serif</option>
+        <option value="monospace">Mono</option>
+        <option value="cursive">Cursive</option>
+      </select>
+      <input
+        data-style="fontSize"
+        type="number"
+        min="8"
+        max="96"
+        placeholder="Size"
+        title="Font size"
+      />
+      <label
+        >Text <input data-style="color" type="color" value="#e6e9ee" /></label
+      ><label
+        >Highlight
+        <input data-style="backgroundColor" type="color" value="#665c00"
+      /></label>
+      <button data-toggle="fontWeight" data-value="700" title="Bold">
+        <b>B</b></button
+      ><button data-toggle="fontStyle" data-value="italic" title="Italic">
+        <i>I</i></button
+      ><button
+        data-toggle="textDecoration"
+        data-value="underline"
+        title="Underline"
+      >
+        <u>U</u>
+      </button>
+      <select data-style="textAlign" title="Alignment">
+        <option value="">Align</option>
+        <option value="left">Left</option>
+        <option value="center">Centre</option>
+        <option value="right">Right</option>
+      </select>
+      <select data-style="lineHeight" title="Line spacing">
+        <option value="">Spacing</option>
+        <option value="1.2">1.2</option>
+        <option value="1.5">1.5</option>
+        <option value="1.8">1.8</option>
+        <option value="2.2">2.2</option></select
+      ><button data-run="reset">Reset style</button>
+    </div>
+    <div id="status" role="status"></div>
+    <main tabindex="0">
+      <div id="world">
+        <section
+          class="node group"
+          data-id="c4ca4238a0b92382"
+          data-g=""
+          style="
+            left: 3px;
+            top: 180px;
+            width: 486px;
+            height: 1747px;
+            --c: #7fe4ff;
+          "
+        >
+          <b
+            ><button
+              data-fold="c4ca4238a0b92382"
+              title="Fold or unfold group"
+            ></button>
+            Pre Etheric Sea</b
+          >
+        </section>
+        <section
+          class="node group"
+          data-id="c81e728d9d4c2f63"
+          data-g=""
+          style="
+            left: 480px;
+            top: 180px;
+            width: 482px;
+            height: 1747px;
+            --c: #7fe4ff;
+          "
+        >
+          <b
+            ><button
+              data-fold="c81e728d9d4c2f63"
+              title="Fold or unfold group"
+            ></button>
+            Etheric Sea Phases</b
+          >
+        </section>
+        <section
+          class="node group"
+          data-id="eccbc87e4b5ce2fe"
+          data-g=""
+          style="
+            left: 952px;
+            top: 180px;
+            width: 490px;
+            height: 1234px;
+            --c: #7fe4ff;
+          "
+        >
+          <b
+            ><button
+              data-fold="eccbc87e4b5ce2fe"
+              title="Fold or unfold group"
+            ></button>
+            1st - 4th Global Lament</b
+          >
+        </section>
+        <section
+          class="node group"
+          data-id="a87ff679a2f3e71d"
+          data-g=""
+          style="
+            left: 1438px;
+            top: 180px;
+            width: 556px;
+            height: 1234px;
+            --c: #7fe4ff;
+          "
+        >
+          <b
+            ><button
+              data-fold="a87ff679a2f3e71d"
+              title="Fold or unfold group"
+            ></button>
+            5th Lament to Rover</b
+          >
+        </section>
+        <section
+          class="node group"
+          data-id="e4da3b7fbbce2345"
+          data-g=""
+          style="
+            left: 948px;
+            top: 1410px;
+            width: 1040px;
+            height: 512px;
+            --c: #7fe4ff;
+          "
+        >
+          <b
+            ><button
+              data-fold="e4da3b7fbbce2345"
+              title="Fold or unfold group"
+            ></button>
+            Events between</b
+          >
+        </section>
+        <article
+          class="node text"
+          data-id="n0"
+          data-g=""
+          style="left: 12px; top: 14px; width: 1962px; height: 112px; --c: #000"
+        >
+          <div
+            class="content hd"
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              padding: 0 40px 0 28px;
+              overflow: hidden;
+            "
+          >
+            <div
+              style="
+                font:
+                  700 30px/0.95 Georgia,
+                  serif;
+                letter-spacing: 2px;
+              "
+            >
+              WUTHERING<br />&nbsp;&nbsp;WAVES
+            </div>
+            <div style="text-align: center">
+              <div style="font-size: 34px; font-weight: 700">
+                WUWA TIMELINE ….
+                <i style="font-weight: 400; font-size: 28px"
+                  >by <b>3Genei</b> on discord</i
+                >
+              </div>
+              <div style="font-size: 21px; font-weight: 700; margin-top: 6px">
+                🌟 In case the Image is Blurry , open the Image via Browser or
+                download it 🌟
+              </div>
+            </div>
+            <div style="color: var(--red); font-size: 46px; font-weight: 700">
+              SPOILERS UNTIL 3.7
+            </div>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="n1"
+          data-g="c4ca4238a0b92382"
+          style="left: 23px; top: 190px; width: 456px; height: 440px"
+        >
+          <div class="content h">
+            <big>Pre<br />Etheric<br />Sea</big><span>(unknown )</span>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="n2"
+          data-g="c81e728d9d4c2f63"
+          style="left: 495px; top: 190px; width: 456px; height: 440px"
+        >
+          <div class="content h">
+            <big>Etheric<br />Sea<br />Phases</big
+            ><span>(Around 10k+ Yr ago)</span>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="n3"
+          data-g="eccbc87e4b5ce2fe"
+          style="left: 968px; top: 190px; width: 458px; height: 440px"
+        >
+          <div class="content h">
+            <big style="font-size: 62px"
+              >1st - 4th<br />Global<br />Lament<br />ERA</big
+            ><span style="font-size: 27px">(10k yr ago- unknown)</span>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="n4"
+          data-g="a87ff679a2f3e71d"
+          style="left: 1453px; top: 190px; width: 525px; height: 440px"
+        >
+          <div class="content h">
+            <big style="font-size: 52px; line-height: 1.25"
+              >5th Global Lament<br />to<br />Rover Awakening</big
+            ><span style="font-size: 27px">(unknown to Present)</span>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="n5"
+          data-g="c4ca4238a0b92382"
+          style="left: 13px; top: 647px; width: 466px; height: 1270px"
+        >
+          <div class="content">
+            <p class="pin">(unknown) <b>Universe</b> Creation.</p>
+            <p class="pin">(unknown) <b>Solaris 3</b> (Sol-3 Created).</p>
+            <p class="pin">
+              (unknown) <b>Lament</b> (Catastrophic event) cycle struck
+            </p>
+            <p class="pin">
+              (unknown) <b>Hé</b> Civilization<br />
+              <span class="s">- Came to <b>Sol-3</b> from Unknown Origin.</span
+              ><br />
+              <span class="s">- Very Advanced</span><br />
+              <span class="s">- Created <b>Sentinels</b></span
+              ><br />
+              <span class="s">- Created <b>Tethys</b> (not activated)</span
+              ><br />
+              <span class="s">- Created <b>Instance one</b></span
+              ><br />
+              <span class="s3">- Instance <b>Solar’is’</b> (not confirmed)</span
+              ><br />
+              <span class="s3">- Name unknown</span><br />
+              <span class="s">- Created <b>Instance two</b></span
+              ><br />
+              <span class="s3">- Name - <b>Shorekeeper</b></span
+              ><br />
+              <span class="s">- Rover Civilization</span><br />
+              <span class="s">- Left Sol-3</span>
+            </p>
+            <p class="pin">(unknown) <b>Moon of Solaris 3</b> is destroyed .</p>
+            <p class="pin">
+              (Eons ago) <b>Rover</b><br /><span class="s"
+                >- Descend to Solaris .</span
+              >
+            </p>
+            <p class="pin" style="margin-top: 34px">
+              (unknown) <b>Somnoire</b> was created.<br />
+              <span class="s">- To fight against these Laments.</span><br />
+              <span class="s">- Stores Dream, Reality and Memory of Sol3.</span
+              ><br />
+              <span class="s">- Use those dreams to find a way.</span><br />
+              <span class="s"
+                >- Guarded by two Gatekeepers : <b>Ebony</b> and
+                <b>Ivory</b></span
+              ><br />
+              <span class="s">- Creation closely tied to <b>Rover</b></span>
+            </p>
+            <p class="pin">
+              (unknown) <b>D’s(T)</b> Civilization Exist on Sol-3.<br />
+              <span class="s">- A resonator Project ran</span><br />
+              <span class="s"
+                >- Created an <b>Artificial Moon</b>(not visible right
+                now)</span
+              ><br />
+              <span class="s"
+                >- Almost Went Interstellar before being wiped</span
+              >
+            </p>
+            <p class="pin">
+              (unknown) <b>The white Tower(T)</b> came to Sol3<br />
+              <span class="s">- caused a Lament</span><br />
+              <span class="s">- stays inside Somnoire</span>
+            </p>
+            <p class="pin">
+              (unknown) <b>CSC - Court of Savante Committee Established</b
+              ><br />
+              <span class="s">- Unknown reason of Creation</span><br />
+              <span class="s">- Advanced Tech inspired by <b>Hé</b></span
+              ><br />
+              <span class="s">- Aimed to travel stars</span>
+            </p>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="n6"
+          data-g="c81e728d9d4c2f63"
+          style="left: 490px; top: 647px; width: 462px; height: 1270px"
+        >
+          <div class="content" style="font-size: 13px">
+            <p>
+              <b>*Note</b> - Etheric sea appearance , formation and engulf of
+              Sol3 are not back to back events , it could have taken years*
+            </p>
+            <p>
+              <b>📍 Appearance :</b><br />
+              (10k+ yr ago) <b>Etheric Sea</b> appear<br />
+              <span class="s2"
+                >- per CSC , a <b>white hair(f)</b> showed up and
+                vanished.</span
+              ><br />
+              <span class="s2"
+                >- [not confirmed] 1.0 start Cut scene (Fall) happen here.</span
+              >
+            </p>
+            <p>
+              (10k+ yr ago) <b>Tethys Activation</b><br />
+              <span class="s">- <b>Rover</b> activates <b>Tethys.</b></span
+              ><br />
+              <span class="s"
+                >- <b>Shorekeeper</b> is Re-activated and given form by
+                Rover.</span
+              >
+            </p>
+            <p>
+              <b>📍 Formation :</b><br />
+              (10k+ yr ago) <b>Etheric Sea</b> spread<br />
+              <span class="s3"
+                >* <b>CSC</b> launched <b>skyArk</b> Space Station*</span
+              ><br />
+              <span class="s2">- funded by <b>Weiying.</b></span
+              ><br />
+              <span class="s2">- Aim to study Etheric Sea .</span><br />
+              <span class="s2">- use it to Travel through Space.</span><br />
+              <span class="s2"
+                >- <b>Clemente</b> go into EVA missions and extract
+                droplets.</span
+              ><br />
+              <span class="s2">- Had School invites to show the success.</span>
+            </p>
+            <p>
+              (10 yr ago) <b>First recorded Lament</b> Hit (more of this on next
+              column).<br />
+              <span class="s2"
+                >- increased the rate of Etheric Sea formation.</span
+              >
+            </p>
+            <p>
+              <b>📍 Engulf :</b><br />
+              (10k yr ago) <b>Etheric Sea</b> engulfed Solaris whole<br />
+              <span class="s2">- Space Travel was cut off.</span><br />
+              <span class="s2"
+                >- Rover memory was seen falling (due to retro rain).</span
+              ><br />
+              <span class="s2"
+                >- All satellite or spaceship around orbit fell to
+                Solaris.</span
+              >
+            </p>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="n7"
+          data-g="eccbc87e4b5ce2fe"
+          style="left: 962px; top: 647px; width: 470px; height: 757px"
+        >
+          <div class="content" style="font-size: 13px">
+            <p>
+              <b>*Note</b> - Lament happened multiple times before on Solaris -
+              both global and local.. but this was the first one recorded by
+              Tethys*
+            </p>
+            <p class="pin">
+              (10k Yr ago) <b>The First ‘Recorded’ Global Lament Struck</b
+              ><br />
+              <span class="s">- Sol3 <b>poles</b> shifted</span><br />
+              <span class="s">- <b>Roya Frostland</b> became the new Pole.</span
+              ><br />
+              <span class="s">- Mass destruction.</span><br />
+              <span class="s"
+                >- All satellites in the orbit of Sol-3 crashed down.</span
+              ><br />
+              <span class="s">- Etheric Sea Engulfed solaris3.</span>
+            </p>
+            <p class="pin">
+              In <b>Roya Frostland</b> :<br />
+              <span class="s"
+                >- Happened During End of <b>First Epoch</b>(The Old
+                Epoch).</span
+              ><br />
+              <span class="s"
+                >- The Surface was Frozen(Great Glacial Lock).</span
+              ><br />
+              <span class="s"
+                >- The early Royans found settlement on the fallen space ships
+                and satellite.</span
+              ><br />
+              <span class="s">- Royans learned Maths and Astrology there.</span>
+            </p>
+            <p class="pin">
+              (unknown) <b>The Second ‘Recorded’ Global Lament</b>
+            </p>
+            <p class="pin">
+              (unknown) <b>The Third ‘Recorded’ Global Lament</b>
+            </p>
+            <p class="pin">
+              (unknown) <b>The Forth ‘Recorded’ Global Lament</b>
+            </p>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="n8"
+          data-g="a87ff679a2f3e71d"
+          style="left: 1448px; top: 647px; width: 536px; height: 757px"
+        >
+          <div class="content" style="font-size: 13px; padding: 14px 18px">
+            <p class="pin">
+              (unknown) <b>The Fifth ‘Recorded’ Global Lament</b> struck
+              Sol-3<br />
+              <span class="s"
+                >- as per <b>Tethys</b> ,Latest Global Lament recorded.</span
+              ><br />
+              <span class="s"
+                >- Large scale catastrophic events took place</span
+              >
+            </p>
+            <p class="pin">
+              (unknown) <b>Age of a Thousand Islands era &amp; Ragunna</b><br />
+              <span class="s"
+                >- the distant seas of Rinascita were the Realm of a Thousand
+                Islands.</span
+              ><br />
+              <span class="s"
+                >- An unknown Lament almost destroyed the civilization .</span
+              ><br />
+              <span class="s"
+                >- <b>Imperator</b> guided people to Ragunna (Rinascita )
+                .</span
+              ><br />
+              <span class="s">- <b>Leviathan</b> was born.</span>
+            </p>
+            <p class="pin">(unknown) <b>Creation of Septimont</b></p>
+            <p class="pin">
+              (unknown) The <b>First Dark Tide</b><br /><span class="s"
+                >- Imperator and Leviathan merged.</span
+              >
+            </p>
+            <p class="pin">
+              (1000+ years ago) <b>Creation of Huanglong</b><br />
+              <span class="s"
+                >- mentioned by Chixia as ‘at least a thousand year old’</span
+              ><br />
+              <span class="s">- Pangu(Terminal) is created</span>
+            </p>
+            <p class="pin">
+              (Last <b>500</b> years )<br />
+              <span class="s"
+                >- <b>The Port Guixu</b> destruction (200-300 yr ago)</span
+              ><br />
+              <span class="s">- <b>Xuanqing</b> dies (200+ yr ago)</span><br />
+              <span class="s"
+                >- <b>Hsin The Moon Fox</b> assassination &amp;
+                <b>Hsin</b> birth (~200+ yr ago)</span
+              ><br />
+              <span class="s">- <b>Xuanfang Hold built</b> (200 yr ago)</span
+              ><br />
+              <span class="s"
+                >-
+                <b>Fortress and Gorges War &amp; Creation of Jinzhou</b> (~200
+                yr ago )</span
+              ><br />
+              <span class="s"
+                >- Vanish of <b>HTMF</b> frequency(~100 year ago)</span
+              ><br />
+              <span class="s">- Construction of</span><br />
+              <span class="s"
+                >- Lament struck <b>Honami</b> (&lt;100 yr ago )</span
+              >
+            </p>
+            <p class="pin">
+              <b>(Last 20 years)</b><br />
+              <span class="s"
+                >- <b>Rover</b> Leaves Lahai Roi &amp; disappearance</span
+              ><br />
+              <span class="s"
+                >- The <b>Second Dark Tide,</b> Destruction of the
+                <b>Avinoleum.</b></span
+              ><br />
+              <span class="s"
+                >- <b>Fenrico</b> becomes Primus &amp; <b>Mya</b> dies</span
+              ><br />
+              <span class="s">- Last <b>Carnavale</b> (10 yr)</span><br />
+              <span class="s">- <b>Aemeath</b> Overclock and dies (10 yr)</span
+              ><br />
+              <span class="s">- <b>Augusta</b> becomes <b>Ephor</b> (4yr)</span
+              ><br />
+              <span class="s">- <b>Battle Beneath the Crescent</b> (3yr)</span>
+            </p>
+            <p class="pin" style="margin-top: 28px">
+              (Game start) <b>Rover</b> wakes at <b>Jinzhou</b>
+            </p>
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="n9"
+          data-g="e4da3b7fbbce2345"
+          style="left: 968px; top: 1420px; width: 1010px; height: 75px"
+        >
+          <div
+            class="content"
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-style: normal;
+              font-size: 30px;
+              color: var(--cyan);
+            "
+          >
+            Events That Happened&nbsp; between
+          </div>
+        </article>
+        <article
+          class="node text"
+          data-id="n10"
+          data-g="e4da3b7fbbce2345"
+          style="left: 958px; top: 1512px; width: 1020px; height: 400px"
+        >
+          <div
+            class="content"
+            style="font-size: 16px; font-style: normal; padding: 22px 24px"
+          >
+            <p>
+              <b>*Note</b> - Events Stated here could happen from
+              <b style="font-size: 13px">The First ‘Recorded’ Global Lament</b>
+              to <b style="font-size: 13px">Present</b> *
+            </p>
+            <p>
+              (unknown) <b><i>Roya Frostland</i></b> <i>second Lament</i><br />
+              <i
+                ><span class="s"
+                  >- <b>Exostrider</b> and <b>Aleph-1</b> Enter Sol-3 through
+                  <b>Stridergate</b></span
+                ><br />
+                <span class="s"
+                  >- Aleph-1 was sealed =&gt;Creation of <b>Lahai Roi</b> =&gt;
+                  Exostrider used <b>Reactor core</b> for sun =&gt; Royans Moved
+                  to Lahai Roi</span
+                ><br />
+                <span class="s"
+                  >- <b>Second Epoch</b>(Reactor Drive Epoch) Started</span
+                ></i
+              >
+            </p>
+          </div>
+        </article>
+        <svg id="edges"></svg><svg id="ink"></svg>
+      </div>
+      <div id="area" hidden></div>
+      <svg id="map" aria-label="Minimap">
+        <rect class="ws" x="0" y="0" />
+        <rect id="view" />
+      </svg>
+    </main>
+    <script id="saved" type="application/json">
+      {}
+    </script>
+    <script>
+      const CONFIG = {
+        name: "Wuwa Timeline",
+        id: "Wuwa Timeline/Wuwa Timeline.canvas",
+        built: 1797081744615,
+        theme: "dark",
+        grid: "dots",
+        solidBg: true,
+        bgDark: "#171a1f",
+        bgLight: "#f3f5f7",
+        groupState: "unfold",
+        collapsed: [],
+        drawColor: "#ff5c5c",
+        drawWidth: 4,
+        wheelZoom: true,
+        cursorZoom: true,
+        dragPan: true,
+        spaceDrag: true,
+        zoomArea: true,
+        leftDrag: "area",
+        minZoom: 0.05,
+        maxZoom: 4,
+        minimap: true,
+        defaultSize: "original",
+        width: 2010,
+        height: 1960,
+      };
+      const PRISTINE = document.documentElement.outerHTML;
+      // Build minimap rectangles from the nodes
+      (() => {
+        const m = document.getElementById("map"),
+          v = document.getElementById("view");
+        for (const n of document.querySelectorAll("#world .node")) {
+          const r = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "rect",
+          );
+          r.dataset.id = n.dataset.id;
+          r.setAttribute(
+            "class",
+            n.classList.contains("group") ? "group" : "text",
+          );
+          r.setAttribute("x", n.offsetLeft);
+          r.setAttribute("y", n.offsetTop);
+          r.setAttribute("width", n.offsetWidth);
+          r.setAttribute("height", n.offsetHeight);
+          m.insertBefore(r, v);
+        }
+      })();
+      (() => {
+        const $ = (s) => document.querySelector(s);
+        const main = $("main"),
+          world = $("#world"),
+          map = $("#map"),
+          view = $("#view"),
+          area = $("#area");
+        const C = CONFIG,
+          min = +C.minZoom || 0.05,
+          max = +C.maxZoom || 4;
+        const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+        let x = 0,
+          y = 0,
+          z = 1,
+          width = C.width,
+          height = C.height,
+          target = null,
+          pivot,
+          frame = 0,
+          drag = null,
+          space = false;
+        const touches = new Map();
+        function paint() {
+          if (frame) return;
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            if (target !== null) {
+              const next =
+                Math.abs(Math.log(target / z)) < 0.005
+                  ? target
+                  : z * Math.pow(target / z, 0.3);
+              scaleAt(next, pivot);
+              if (next === target) target = null;
+              else paint();
+            }
+            world.style.transform = `translate(${x}px,${y}px) scale(${z})`;
+            $("#pct").textContent = Math.round(z * 100) + "%";
+            for (const [k, v] of Object.entries({
+              x: -x / z,
+              y: -y / z,
+              width: main.clientWidth / z,
+              height: main.clientHeight / z,
+            }))
+              view.setAttribute(k, v);
+          });
+        }
+        function scaleAt(next, p) {
+          x = p.x - ((p.x - x) / z) * next;
+          y = p.y - ((p.y - y) / z) * next;
+          z = next;
+        }
+        const center = () => ({
+          x: main.clientWidth / 2,
+          y: main.clientHeight / 2,
+        });
+        const local = (e) => {
+          const r = main.getBoundingClientRect();
+          return { x: e.clientX - r.left, y: e.clientY - r.top };
+        };
+        function zoom(value, p, instant) {
+          value = clamp(value, Math.min(min, fitScale()), max);
+          pivot = p && C.cursorZoom ? p : center();
+          if (instant) {
+            target = null;
+            scaleAt(value, pivot);
+          } else target = value;
+          paint();
+        }
+        function bounds() {
+          const nodes = [...world.querySelectorAll(".node")];
+          const l = Math.min(...nodes.map((n) => n.offsetLeft)),
+            t = Math.min(...nodes.map((n) => n.offsetTop));
+          return [
+            l,
+            t,
+            Math.max(...nodes.map((n) => n.offsetLeft + n.offsetWidth)) - l,
+            Math.max(...nodes.map((n) => n.offsetTop + n.offsetHeight)) - t,
+          ];
+        }
+        let box;
+        const fitScale = () =>
+          Math.min(
+            1,
+            main.clientWidth / (box[2] + 80),
+            main.clientHeight / (box[3] + 80),
+          );
+        function show(l, t, w, h, scale) {
+          target = null;
+          z = scale;
+          x = main.clientWidth / 2 - (l + w / 2) * z;
+          y = main.clientHeight / 2 - (t + h / 2) * z;
+          paint();
+        }
+        const fit = () => show(...box, fitScale());
+        function resize(w, h) {
+          const needW = Math.ceil(box[0] + box[2]),
+            needH = Math.ceil(box[1] + box[3]);
+          width = clamp(Math.round(w) || C.width, needW, 100000);
+          height = clamp(Math.round(h) || C.height, needH, 100000);
+          $("#note").textContent =
+            w < needW || h < needH
+              ? `Expanded to ${width} × ${height} so no cards are cut off.`
+              : "";
+          world.style.width = width + "px";
+          world.style.height = height + "px";
+          $("#w").value = width;
+          $("#h").value = height;
+          map.setAttribute("viewBox", `0 0 ${width} ${height}`);
+          $("#map .ws").setAttribute("width", width);
+          $("#map .ws").setAttribute("height", height);
+          paint();
+        }
+        const actions = {
+          in: () => zoom((target ?? z) * 1.2),
+          out: () => zoom((target ?? z) / 1.2),
+          actual: () => zoom(1),
+          fit,
+          map: () =>
+            (map.style.display = map.style.display === "none" ? "" : "none"),
+          full: () =>
+            document.fullscreenElement
+              ? document.exitFullscreen()
+              : document.documentElement.requestFullscreen?.(),
+          size: () => {
+            resize(+$("#w").value, +$("#h").value);
+            fit();
+          },
+        };
+        $("header").addEventListener("click", (e) =>
+          actions[e.target.dataset.do]?.(),
+        );
+        $("#preset").addEventListener("change", (e) => {
+          const [w, h] = (e.target.value || `${C.width}x${C.height}`).split(
+            "x",
+          );
+          $("#w").value = w;
+          $("#h").value = h;
+        });
+        main.addEventListener(
+          "wheel",
+          (e) => {
+            if (map.contains(e.target)) {
+              e.preventDefault();
+              return;
+            }
+            if (!e.ctrlKey)
+              for (let el = e.target; el && el !== main; el = el.parentElement)
+                if (
+                  el.classList?.contains("content") &&
+                  (el.scrollHeight > el.clientHeight + 1 ||
+                    el.scrollWidth > el.clientWidth + 1)
+                )
+                  return;
+            e.preventDefault();
+            if (!C.wheelZoom) {
+              x -= e.deltaX;
+              y -= e.deltaY;
+              target = null;
+              return paint();
+            }
+            const delta = clamp(
+              e.deltaY * (e.deltaMode === 1 ? 33 : 1),
+              -200,
+              200,
+            );
+            zoom(
+              (target ?? z) * Math.exp(-delta * (e.ctrlKey ? 0.01 : 0.0015)),
+              local(e),
+            );
+          },
+          { passive: false },
+        );
+        function mapMove(e) {
+          const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+            map.getScreenCTM().inverse(),
+          );
+          target = null;
+          x = main.clientWidth / 2 - p.x * z;
+          y = main.clientHeight / 2 - p.y * z;
+          paint();
+        }
+        main.addEventListener("pointerdown", (e) => {
+          const p = local(e),
+            onMap = map.contains(e.target),
+            forced = e.button === 1 || (space && e.button === 0);
+          if (e.button > 1) return;
+          if (e.pointerType === "touch") touches.set(e.pointerId, p);
+          const card = e.target.closest(".content");
+          if (
+            !onMap &&
+            !forced &&
+            card &&
+            (e.pointerType !== "touch" ||
+              card.classList.contains("scrolls") ||
+              e.target.closest("video,audio,a"))
+          )
+            return;
+          e.preventDefault();
+          main.focus();
+          target = null;
+          let mode = onMap ? "map" : "pan";
+          if (!onMap && !forced && e.pointerType !== "touch") {
+            const wantArea =
+              C.zoomArea && (C.leftDrag === "area") !== e.shiftKey;
+            if (wantArea) mode = "area";
+            else if (!C.dragPan) return;
+          }
+          drag = { mode, start: p, last: p };
+          main.setPointerCapture(e.pointerId);
+          if (onMap) mapMove(e);
+        });
+        main.addEventListener("pointermove", (e) => {
+          const p = local(e);
+          if (touches.size === 2 && touches.has(e.pointerId)) {
+            const [a, b] = [...touches.values()];
+            const before = Math.hypot(a.x - b.x, a.y - b.y);
+            touches.set(e.pointerId, p);
+            const [c, d] = [...touches.values()];
+            x += (c.x + d.x - a.x - b.x) / 2;
+            y += (c.y + d.y - a.y - b.y) / 2;
+            return zoom(
+              (z * Math.hypot(c.x - d.x, c.y - d.y)) / (before || 1),
+              { x: (c.x + d.x) / 2, y: (c.y + d.y) / 2 },
+              true,
+            );
+          }
+          if (!drag) return;
+          if (drag.mode === "map") return mapMove(e);
+          if (drag.mode === "pan") {
+            x += p.x - drag.last.x;
+            y += p.y - drag.last.y;
+            drag.last = p;
+            return paint();
+          }
+          drag.last = p;
+          area.hidden = false;
+          Object.assign(area.style, {
+            left: Math.min(p.x, drag.start.x) + "px",
+            top: Math.min(p.y, drag.start.y) + "px",
+            width: Math.abs(p.x - drag.start.x) + "px",
+            height: Math.abs(p.y - drag.start.y) + "px",
+          });
+        });
+        function end(e) {
+          touches.delete(e.pointerId);
+          if (drag?.mode === "area" && !area.hidden && e.type === "pointerup") {
+            const w = Math.abs(drag.last.x - drag.start.x),
+              h = Math.abs(drag.last.y - drag.start.y);
+            if (w > 12 && h > 12)
+              show(
+                (Math.min(drag.start.x, drag.last.x) - x) / z,
+                (Math.min(drag.start.y, drag.last.y) - y) / z,
+                w / z,
+                h / z,
+                clamp(
+                  z * Math.min(main.clientWidth / w, main.clientHeight / h),
+                  min,
+                  max,
+                ),
+              );
+          }
+          drag = null;
+          area.hidden = true;
+        }
+        main.addEventListener("pointerup", end);
+        main.addEventListener("pointercancel", end);
+        addEventListener("keydown", (e) => {
+          if (
+            e.ctrlKey ||
+            e.metaKey ||
+            e.altKey ||
+            e.target.closest("input,select,video,audio")
+          )
+            return;
+          if (
+            e.code === "Space" &&
+            C.spaceDrag &&
+            !e.target.closest("button,summary,a")
+          ) {
+            space = true;
+            e.preventDefault();
+          }
+          if (e.key === "Escape") {
+            drag = null;
+            area.hidden = true;
+          }
+          const act = {
+            "+": "in",
+            "=": "in",
+            "-": "out",
+            0: "fit",
+            1: "actual",
+          }[e.key];
+          if (act) actions[act]();
+        });
+        addEventListener("keyup", (e) => {
+          if (e.code === "Space") space = false;
+        });
+        addEventListener("blur", () => (space = false));
+        main.addEventListener("scroll", () => main.scrollTo(0, 0));
+        new ResizeObserver(paint).observe(main);
+        for (const c of world.querySelectorAll(".content"))
+          c.classList.toggle("scrolls", c.scrollHeight > c.clientHeight + 1);
+        box = bounds();
+        resize(C.width, C.height);
+        fit();
+      })();
+      (() => {
+        const $ = (s) => document.querySelector(s),
+          $$ = (s) => [...document.querySelectorAll(s)];
+        const main = $("main"),
+          world = $("#world"),
+          root = document.documentElement,
+          ink = $("#ink"),
+          C = CONFIG;
+        const KEY = "ece:" + C.id,
+          NS = "http://www.w3.org/2000/svg";
+        const read = (store, k) => {
+          try {
+            return JSON.parse(window[store].getItem(k));
+          } catch {
+            return null;
+          }
+        };
+        const write = (store, k, v) => {
+          try {
+            window[store].setItem(k, JSON.stringify(v));
+            return true;
+          } catch {
+            return false;
+          }
+        };
+        const embedded = JSON.parse($("#saved").textContent),
+          local = read("localStorage", KEY);
+        const state = {
+          t: 0,
+          strokes: [],
+          styles: {},
+          ...((local?.t ?? -1) >= (embedded.t ?? 0) ? local : embedded),
+        };
+        function save() {
+          state.t = Date.now();
+          $("#status").textContent = write("localStorage", KEY, state)
+            ? ""
+            : "This browser can’t store changes. Use Save copy.";
+        }
+        function background() {
+          const bg = state.bg ?? { on: C.solidBg, color: C.bgDark };
+          $("#solid").checked = bg.on;
+          $("#bg").value = bg.color;
+          const [r, g, b] = [1, 3, 5].map((i) =>
+            parseInt(bg.color.slice(i, i + 2), 16),
+          );
+          root.dataset.theme = bg.on
+            ? 0.299 * r + 0.587 * g + 0.114 * b > 140
+              ? "light"
+              : "dark"
+            : C.theme;
+          bg.on
+            ? root.style.setProperty("--bg", bg.color)
+            : root.style.removeProperty("--bg");
+          document.body.classList.toggle("grid-" + C.grid, !bg.on);
+        }
+        for (const id of ["solid", "bg"])
+          $("#" + id).addEventListener("input", () => {
+            state.bg = { on: $("#solid").checked, color: $("#bg").value };
+            background();
+            save();
+          });
+        const groups = $$(".node.group").map((n) => n.dataset.id);
+        const initial =
+          C.groupState === "fold"
+            ? groups
+            : C.groupState === "unfold"
+              ? []
+              : C.collapsed;
+        const folded = new Set(
+          read("sessionStorage", KEY + ":fold:" + C.built) ?? initial,
+        );
+        function fold() {
+          const hidden = new Set();
+          for (const n of $$("#world .node")) {
+            n.hidden = (n.dataset.g || "")
+              .split(" ")
+              .some((g) => folded.has(g));
+            if (n.hidden) hidden.add(n.dataset.id);
+          }
+          for (const r of $$("#map rect[data-id]"))
+            r.toggleAttribute("hidden", hidden.has(r.dataset.id));
+          for (const b of $$("[data-fold]")) {
+            const off = folded.has(b.dataset.fold);
+            b.textContent = off ? "▸" : "▾";
+            b.setAttribute("aria-expanded", !off);
+            b.closest(".group").classList.toggle("folded", off);
+          }
+          write("sessionStorage", KEY + ":fold:" + C.built, [...folded]);
+        }
+        let draw = false,
+          tool = "pen",
+          stroke = null,
+          erasing = null,
+          undo = [],
+          redo = [];
+        const pathD = (p) =>
+          p.length < 2
+            ? `M${p[0]}l.1 0`
+            : `M${p[0]}` +
+              p
+                .slice(1, -1)
+                .map(
+                  (q, i) =>
+                    `Q${q} ${(q[0] + p[i + 2][0]) / 2},${(q[1] + p[i + 2][1]) / 2}`,
+                )
+                .join("") +
+              `L${p.at(-1)}`;
+        function element(s) {
+          const el = document.createElementNS(NS, "path");
+          el.setAttribute("d", pathD(s.p));
+          el.setAttribute("stroke", s.c);
+          el.setAttribute("stroke-width", s.w);
+          return el;
+        }
+        const render = () => ink.replaceChildren(...state.strokes.map(element));
+        const snapshot = () => {
+          undo.push([...state.strokes]);
+          if (undo.length > 100) undo.shift();
+          redo = [];
+        };
+        function step(from, to) {
+          if (!from.length) return;
+          to.push(state.strokes);
+          state.strokes = from.pop();
+          render();
+          save();
+        }
+        function point(e) {
+          const r = world.getBoundingClientRect(),
+            z = r.width / world.offsetWidth;
+          return [
+            Math.round(((e.clientX - r.left) / z) * 10) / 10,
+            Math.round(((e.clientY - r.top) / z) * 10) / 10,
+          ];
+        }
+        function near([x, y], s) {
+          const reach = 8 + s.w / 2;
+          return s.p.some((a, i) => {
+            const b = s.p[i + 1] ?? a,
+              dx = b[0] - a[0],
+              dy = b[1] - a[1];
+            const k = Math.max(
+              0,
+              Math.min(
+                1,
+                ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1),
+              ),
+            );
+            return Math.hypot(x - a[0] - k * dx, y - a[1] - k * dy) < reach;
+          });
+        }
+        function erase(p) {
+          const left = state.strokes.filter((s) => !near(p, s));
+          if (left.length === state.strokes.length) return;
+          if (!erasing.changed) {
+            snapshot();
+            erasing.changed = true;
+          }
+          state.strokes = left;
+          render();
+        }
+        let space = false;
+        addEventListener("keydown", (e) => {
+          if (e.code === "Space") space = true;
+          if (!draw || !(e.ctrlKey || e.metaKey)) return;
+          const k = e.key.toLowerCase();
+          if (k === "z" || k === "y") {
+            e.preventDefault();
+            k === "y" || e.shiftKey ? step(redo, undo) : step(undo, redo);
+          }
+        });
+        addEventListener("keyup", (e) => {
+          if (e.code === "Space") space = false;
+        });
+        main.addEventListener(
+          "pointerdown",
+          (e) => {
+            if (e.target.closest("[data-fold]"))
+              return e.stopImmediatePropagation();
+            if (!draw || e.button !== 0 || space || e.target.closest("#map"))
+              return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if (stroke || erasing) return;
+            main.setPointerCapture(e.pointerId);
+            if (tool === "eraser") {
+              erasing = { id: e.pointerId };
+              return erase(point(e));
+            }
+            snapshot();
+            stroke = {
+              c: $("#pen-color").value,
+              w: +$("#pen-width").value,
+              p: [point(e)],
+              id: e.pointerId,
+            };
+            stroke.el = element(stroke);
+            ink.append(stroke.el);
+          },
+          true,
+        );
+        main.addEventListener(
+          "pointermove",
+          (e) => {
+            const active = stroke ?? erasing;
+            if (!active || e.pointerId !== active.id) return;
+            e.stopImmediatePropagation();
+            for (const c of e.getCoalescedEvents?.().length
+              ? e.getCoalescedEvents()
+              : [e])
+              erasing ? erase(point(c)) : stroke.p.push(point(c));
+            if (stroke) stroke.el.setAttribute("d", pathD(stroke.p));
+          },
+          true,
+        );
+        function finish(e) {
+          const active = stroke ?? erasing;
+          if (!active || e.pointerId !== active.id) return;
+          if (stroke) {
+            state.strokes.push({ c: stroke.c, w: stroke.w, p: stroke.p });
+            save();
+          } else if (erasing.changed) save();
+          stroke = erasing = null;
+        }
+        main.addEventListener("pointerup", finish, true);
+        main.addEventListener("pointercancel", finish, true);
+        const selected = new Set();
+        let styling = false;
+        const textCards = () => $$("article.text:not([hidden])");
+        function applyStyle(card) {
+          const s = state.styles[card.dataset.id] ?? {},
+            c = card.querySelector(".content");
+          c.removeAttribute("style");
+          Object.assign(c.style, s);
+        }
+        function select() {
+          for (const c of $$("article.text"))
+            c.classList.toggle("selected", selected.has(c));
+          $("#count").textContent = selected.size
+            ? `${selected.size} selected`
+            : "Click a text card (Shift-click for more)";
+        }
+        function change(prop, value) {
+          for (const card of selected) {
+            const s = (state.styles[card.dataset.id] ??= {});
+            value ? (s[prop] = value) : delete s[prop];
+            applyStyle(card);
+          }
+          if (selected.size) save();
+        }
+        main.addEventListener("click", (e) => {
+          const b = e.target.closest("[data-fold]");
+          if (b) {
+            folded.has(b.dataset.fold)
+              ? folded.delete(b.dataset.fold)
+              : folded.add(b.dataset.fold);
+            return fold();
+          }
+          if (!styling) return;
+          const card = e.target.closest("article.text");
+          if (!card) return;
+          e.preventDefault();
+          if (!(e.shiftKey || e.ctrlKey || e.metaKey)) selected.clear();
+          selected.has(card) ? selected.delete(card) : selected.add(card);
+          select();
+        });
+        for (const el of $$("[data-style]"))
+          el.addEventListener(el.type === "color" ? "input" : "change", () => {
+            change(
+              el.dataset.style,
+              el.dataset.style === "fontSize" && el.value
+                ? el.value + "px"
+                : el.value,
+            );
+          });
+        for (const el of $$("[data-toggle]"))
+          el.addEventListener("click", () => {
+            const prop = el.dataset.toggle,
+              on = el.dataset.value;
+            change(
+              prop,
+              [...selected].every(
+                (c) => state.styles[c.dataset.id]?.[prop] === on,
+              )
+                ? ""
+                : on,
+            );
+          });
+        function mode(name) {
+          draw = name === "draw" && !draw;
+          styling = name === "text" && !styling;
+          document.body.classList.toggle("drawing", draw);
+          document.body.classList.toggle("styling", styling);
+          $("#draw-panel").hidden = !draw;
+          $("#text-panel").hidden = !styling;
+          $('[data-mode="draw"]').setAttribute("aria-pressed", draw);
+          $('[data-mode="text"]').setAttribute("aria-pressed", styling);
+          if (!styling) selected.clear();
+          select();
+        }
+        function download(name, type, text) {
+          const a = Object.assign(document.createElement("a"), {
+            href: URL.createObjectURL(new Blob([text], { type })),
+            download: name,
+          });
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+        const run = {
+          foldAll: () => {
+            groups.forEach((g) => folded.add(g));
+            fold();
+          },
+          unfoldAll: () => {
+            folded.clear();
+            fold();
+          },
+          pen: () => (tool = "pen"),
+          eraser: () => (tool = "eraser"),
+          undo: () => step(undo, redo),
+          redo: () => step(redo, undo),
+          clear: () => {
+            if (!state.strokes.length) return;
+            snapshot();
+            state.strokes = [];
+            render();
+            save();
+          },
+          selectAll: () => {
+            textCards().forEach((c) => selected.add(c));
+            select();
+          },
+          reset: () => {
+            for (const c of selected) {
+              delete state.styles[c.dataset.id];
+              applyStyle(c);
+            }
+            save();
+          },
+          copy: () =>
+            download(
+              C.name + ".html",
+              "text/html",
+              "<!doctype html>" +
+                PRISTINE.replace(
+                  /(<script id="saved" type="application\/json">)[\s\S]*?(<\/script>)/,
+                  (m, a, b) =>
+                    a + JSON.stringify(state).replace(/</g, "\\u003c") + b,
+                ),
+            ),
+          data: () =>
+            download(
+              C.name + ".annotations.json",
+              "application/json",
+              JSON.stringify(state),
+            ),
+          load: () => $("#file").click(),
+        };
+        document.addEventListener("click", (e) => {
+          const t = e.target.closest("[data-mode],[data-run]");
+          if (!t) return;
+          if (t.dataset.mode) return mode(t.dataset.mode);
+          run[t.dataset.run]();
+          if (t.dataset.run === "pen" || t.dataset.run === "eraser")
+            for (const b of $$('[data-run="pen"],[data-run="eraser"]'))
+              b.setAttribute("aria-pressed", b === t);
+        });
+        $("#file").addEventListener("change", async (e) => {
+          try {
+            const data = JSON.parse(await e.target.files[0].text());
+            if (!Array.isArray(data.strokes) || typeof data.styles !== "object")
+              throw 0;
+            snapshot();
+            Object.assign(state, data);
+            render();
+            $$("article.text").forEach(applyStyle);
+            background();
+            save();
+          } catch {
+            $("#status").textContent =
+              "That file isn’t a saved annotations file.";
+          }
+          e.target.value = "";
+        });
+        $("#pen-color").value = C.drawColor;
+        $("#pen-width").value = C.drawWidth;
+        background();
+        fold();
+        render();
+        $$("article.text").forEach(applyStyle);
+      })();
+    </script>
+  </body>
+</html>

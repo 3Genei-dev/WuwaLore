@@ -310,8 +310,9 @@
         line-height: var(--leading);
       }
       .group b button {
-        padding: 0 6px;
-        font-size: 14px;
+        padding: 4px 16px;
+        font-size: 40px;
+        line-height: 1.2;
       }
       .group.folded {
         border-style: dashed;
@@ -1324,7 +1325,7 @@
             top: 1275px;
             width: 556px;
             height: 485px;
-            --c: #a882ff;
+            --c: #f20a0a;
           "
         >
           <div class="content">
@@ -1483,34 +1484,7 @@
             ></video>
           </div>
         </article>
-        <article
-          class="node text"
-          data-id="84003bd38698ce11"
-          data-g=""
-          style="
-            left: 760px;
-            top: 1980px;
-            width: 50px;
-            height: 50px;
-            --c: #a882ff;
-          "
-        >
-          <div class="content"><p dir="auto">👇</p></div>
-        </article>
-        <article
-          class="node text"
-          data-id="28060aa4bdb82ec9"
-          data-g=""
-          style="
-            left: 760px;
-            top: 120px;
-            width: 50px;
-            height: 50px;
-            --c: #a882ff;
-          "
-        >
-          <div class="content"><p dir="auto">👇</p></div>
-        </article>
+
         <svg id="edges">
           <g data-a="eb8d11a45d53d324" data-b="cfd298caa5b2f797">
             <path
@@ -2787,8 +2761,21 @@
             : C.defaultSize.split("x").map(Number);
         resize(...preset);
         if (!C.minimap) actions.map();
-        if (C.fitOnStart) fit();
-        else show(...box, clamp(C.defaultZoom / 100, min, max));
+        const START = "b56de2958b9dd9bf"; // ID of the box to open on
+        const n = world.querySelector(`.node[data-id="${START}"]`);
+        if (n)
+          show(
+            n.offsetLeft,
+            n.offsetTop,
+            n.offsetWidth,
+            n.offsetHeight,
+            Math.min(
+              1, // highest starting zoom: 1 = 100%
+              main.clientWidth / (n.offsetWidth + 80),
+              main.clientHeight / (n.offsetHeight + 80),
+            ),
+          );
+        else fit();
       })();
 
       (() => {

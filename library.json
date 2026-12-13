@@ -2,12 +2,23 @@
   {
     "id": "aemeath-timeline",
     "title": "Aemeath — Story Timeline",
-    "description": "A visual breakdown of Aemeath's story, key events and connections. Replace this sample with your own export.",
+    "description": "A visual breakdown of Aemeath's story, key events and connections.",
     "category": "Timeline",
     "tags": ["Wuthering Waves", "Aemeath", "Lore"],
     "thumbnail": "thumbnails/aemeath-timeline.svg",
     "path": "canvases/aemeath-timeline/",
     "date": "2026-12-12",
+    "featured": true
+  },
+  {
+    "id": "wuwa-timeline",
+    "title": "Wuwa — Story Timeline",
+    "description": "A visual breakdown of Solaris-3 story, key events and connections.",
+    "category": "Timeline",
+    "tags": ["Wuthering Waves", "Solaris", "Lore"],
+    "thumbnail": "thumbnails/wuwa-timeline.svg",
+    "path": "canvases/wuwwa_timeline/",
+    "date": "2026-12-13",
     "featured": true
   }
 ]

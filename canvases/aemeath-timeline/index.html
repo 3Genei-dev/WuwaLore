@@ -181,6 +181,11 @@
         user-select: text;
         cursor: auto;
       }
+
+      .content ul,
+      .content ol {
+        text-align: left;
+      }
       .content > :first-child {
         margin-top: 0;
       }
@@ -369,6 +374,41 @@
       #status:not(:empty) {
         padding: 4px 12px;
         background: var(--panel);
+      }
+      @media (pointer: coarse) {
+        .content:not(.scrolls) {
+          touch-action: none;
+        }
+        .group b button {
+          min-width: 64px;
+          min-height: 64px;
+        }
+      }
+      @media (max-width: 600px) {
+        header {
+          flex-wrap: nowrap;
+        }
+        nav {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+        }
+        nav > * {
+          flex: none;
+        }
+        button,
+        summary {
+          min-height: 40px;
+          white-space: nowrap;
+        }
+        details > div {
+          position: fixed;
+          top: 60px;
+          right: 8px;
+        }
+        #map {
+          width: 110px;
+          height: 77px;
+        }
       }
     </style>
   </head>
@@ -2633,7 +2673,16 @@
             forced = e.button === 1 || (space && e.button === 0);
           if (e.button > 1) return;
           if (e.pointerType === "touch") touches.set(e.pointerId, p);
-          if (!onMap && !forced && e.target.closest(".content")) return;
+          const card = e.target.closest(".content");
+          if (
+            !onMap &&
+            !forced &&
+            card &&
+            (e.pointerType !== "touch" ||
+              card.classList.contains("scrolls") ||
+              e.target.closest("video,audio,a"))
+          )
+            return;
           e.preventDefault();
           main.focus();
           target = null;
@@ -2655,6 +2704,8 @@
             const before = Math.hypot(a.x - b.x, a.y - b.y);
             touches.set(e.pointerId, p);
             const [c, d] = [...touches.values()];
+            x += (c.x + d.x - a.x - b.x) / 2;
+            y += (c.y + d.y - a.y - b.y) / 2;
             return zoom(
               (z * Math.hypot(c.x - d.x, c.y - d.y)) / (before || 1),
               { x: (c.x + d.x) / 2, y: (c.y + d.y) / 2 },
@@ -2738,6 +2789,8 @@
         main.addEventListener("scroll", () => main.scrollTo(0, 0));
         new ResizeObserver(paint).observe(main);
 
+        for (const c of world.querySelectorAll(".content"))
+          c.classList.toggle("scrolls", c.scrollHeight > c.clientHeight + 1);
         box = bounds();
         const preset =
           C.defaultSize === "original"

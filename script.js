@@ -33,12 +33,21 @@ function visible() {
           .includes(q)),
   );
   const byDate = (a, b) => (b.date || "").localeCompare(a.date || "");
-  if (state.sort === "az") list.sort((a, b) => a.title.localeCompare(b.title));
-  else if (state.sort === "newest") list.sort(byDate);
-  else
-    list.sort(
-      (a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || byDate(a, b),
-    );
+
+if (state.sort === "az") {
+  list.sort((a, b) => a.title.localeCompare(b.title));
+} else if (state.sort === "newest") {
+  list.sort(byDate);
+} else {
+  list.sort(
+    (a, b) =>
+      (b.featured ? 1 : 0) - (a.featured ? 1 : 0) ||
+      (a.featured
+        ? (a.featuredOrder ?? Infinity) - (b.featuredOrder ?? Infinity)
+        : 0) ||
+      byDate(a, b),
+  );
+}
   return list;
 }
 

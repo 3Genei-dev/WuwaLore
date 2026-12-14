@@ -7,7 +7,6 @@
     "tags": ["Wuthering Waves", "Aemeath", "Lore"],
     "thumbnail": "thumbnails/aemeath-timeline.svg",
     "path": "canvases/aemeath-timeline/",
-    "date": "2026-12-12",
     "featured": true,
     "featuredOrder": 1
   },
@@ -19,7 +18,6 @@
     "tags": ["Wuthering Waves", "Solaris", "Lore"],
     "thumbnail": "thumbnails/wuwa-timeline.svg",
     "path": "canvases/wuwa-timeline/",
-    "date": "2026-12-13",
     "featured": true,
     "featuredOrder": 2
   }

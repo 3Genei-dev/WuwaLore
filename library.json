@@ -1,7 +1,7 @@
 [
   {
     "id": "aemeath-timeline",
-    "title": "Aemeath — Story Timeline",
+    "title": "Aemeath - Story Timeline",
     "description": "A visual breakdown of Aemeath's story, key events and connections.",
     "category": "Timeline",
     "tags": ["Wuthering Waves", "Aemeath", "Lore"],
@@ -12,12 +12,23 @@
   },
   {
     "id": "wuwa-timeline",
-    "title": "Wuwa — Story Timeline",
+    "title": "Wuwa - Story Timeline",
     "description": "A visual breakdown of Solaris-3 story, key events and connections.",
     "category": "Timeline",
     "tags": ["Wuthering Waves", "Solaris", "Lore"],
     "thumbnail": "thumbnails/wuwa-timeline.svg",
     "path": "canvases/wuwa-timeline/",
+    "featured": true,
+    "featuredOrder": 3
+  },
+  {
+    "id": "4.0 Timeline",
+    "title": "Wuwa - 4.0  Story Timeline",
+    "description": "A visual breakdown of New Federation Intro story, key events and connections.",
+    "category": "Timeline",
+    "tags": ["Wuthering Waves", "New Federation", "Lore"],
+    "thumbnail": "thumbnails/Quest-Timeline-4point0.svg",
+    "path": "canvases/Quest_TImeline_4point0/",
     "featured": true,
     "featuredOrder": 2
   }

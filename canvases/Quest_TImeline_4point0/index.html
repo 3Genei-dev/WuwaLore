@@ -201,6 +201,23 @@
         font-size: var(--group-title);
         color: var(--c, var(--text));
       }
+      /* Normal text cards keep scrolling */
+      .node.text .content {
+        overflow: auto;
+      }
+
+      /* Video cards hide scrollbars */
+      .node.file .content {
+        overflow: hidden;
+        padding: 0;
+      }
+
+      .node.file video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
       .content {
         flex: 1;
         min-width: 0;
